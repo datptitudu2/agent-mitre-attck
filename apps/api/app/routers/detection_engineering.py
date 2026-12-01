@@ -225,6 +225,19 @@ async def get_technique_playbook(
             )
             playbook = cur.fetchone()
 
+            related_playbooks: List[Dict[str, Any]] = []
+            if not playbook and "." not in norm_id:
+                cur.execute(
+                    """
+                    SELECT attack_id, technique_name, summary_vi, review_status
+                    FROM public.technique_playbooks
+                    WHERE attack_id LIKE %s
+                    ORDER BY attack_id ASC;
+                    """,
+                    (f"{norm_id}.%",),
+                )
+                related_playbooks = cur.fetchall()
+
     target_name = ""
     if playbook and playbook.get("technique_name"):
         target_name = playbook["technique_name"].strip().lower()
@@ -254,6 +267,6 @@ async def get_technique_playbook(
                     }
                 )
 
-    return {"playbook": playbook, "case_links": case_links}
+    return {"playbook": playbook, "case_links": case_links, "related_playbooks": related_playbooks}
 
 

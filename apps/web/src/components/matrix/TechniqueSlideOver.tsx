@@ -65,8 +65,7 @@ export function TechniqueSlideOver() {
     enabled: Boolean(attackId),
     queryFn: () =>
       apiFetch<TechniqueDetail>(
-        `/api/techniques/${encodeURIComponent(attackId!)}${
-          domainHint ? `?domain=${encodeURIComponent(domainHint)}` : ''
+        `/api/techniques/${encodeURIComponent(attackId!)}${domainHint ? `?domain=${encodeURIComponent(domainHint)}` : ''
         }`,
       ),
   })
@@ -103,7 +102,7 @@ export function TechniqueSlideOver() {
     enabled: Boolean(attackId),
   })
 
-  const { data: playbookData } = useQuery({
+  const { data: playbookData, isLoading: playbookLoading } = useQuery({
     queryKey: ['playbook', attackId, detail?.name],
     queryFn: () =>
       apiFetch<PlaybookResponse>(
@@ -176,8 +175,8 @@ export function TechniqueSlideOver() {
 
   const existingBookmark = detail
     ? bookmarks.find(
-        (b) => b.attack_id === detail.attack_id && b.domain === detail.domain,
-      )
+      (b) => b.attack_id === detail.attack_id && b.domain === detail.domain,
+    )
     : undefined
 
   const handleSaveNote = async () => {
@@ -615,11 +614,14 @@ export function TechniqueSlideOver() {
                     <ChainPlaybook
                       attackId={detail.attack_id}
                       playbook={playbookData?.playbook}
+                      isLoading={playbookLoading}
                       caseLinks={playbookData?.case_links ?? []}
+                      relatedPlaybooks={playbookData?.related_playbooks ?? []}
                       fallback={fiveChainDossier}
                       sigmaCount={techSigmaData?.rules?.length ?? 0}
                       onScrollToSigma={() => scrollToSec('sec-05')}
                       onNavigateCase={closeTechnique}
+                      onSelectTechnique={(subId) => openTechnique(subId, detail.domain)}
                     />
 
                     {/* Mẫu Log thực chiến có chú giải (Annotated Log Reader) */}
@@ -673,8 +675,7 @@ export function TechniqueSlideOver() {
                           <div className="space-y-3 font-sans text-sm text-bone-300 leading-relaxed">
                             <div>
                               {renderStixText(
-                                `${detail.name} (${detail.attack_id}) là một ${
-                                  detail.is_subtechnique ? 'kỹ thuật nhánh (Sub-technique)' : 'kỹ thuật (Technique)'
+                                `${detail.name} (${detail.attack_id}) là một ${detail.is_subtechnique ? 'kỹ thuật nhánh (Sub-technique)' : 'kỹ thuật (Technique)'
                                 } thuộc giai đoạn ${detail.tactics.join(', ')} trong ma trận ATT&CK.`,
                               ).content}
                             </div>
@@ -692,507 +693,507 @@ export function TechniqueSlideOver() {
                               </div>
                             ) : (
                               <div className="p-3 bg-surface border border-line/40 rounded-xs font-mono text-[13px] text-bone-400 italic">
-                          [Ẩn dụ đời thường: Chưa có bản duyệt cho kỹ thuật này — Hệ thống ẩn câu mẫu chung để tránh sai lệch bản chất hành vi theo nguyên tắc trung thực].
-                        </div>
-                      )}
+                                [Ẩn dụ đời thường: Chưa có bản duyệt cho kỹ thuật này — Hệ thống ẩn câu mẫu chung để tránh sai lệch bản chất hành vi theo nguyên tắc trung thực].
+                              </div>
+                            )}
 
-                      {/* Nền tảng bị ảnh hưởng */}
-                      {detail.platforms.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs">
-                          <span className="text-bone-500 uppercase tracking-wider">NỀN TẢNG BỊ ẢNH HƯỞNG:</span>
-                          {detail.platforms.map((pf) => (
-                            <span
-                              key={pf}
-                              className="text-bone-300 px-1.5 py-0.5 bg-surface-elevated"
-                            >
-                              {pf}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Danh sách Sub-techniques */}
-                      {detail.subtechniques.length > 0 && (
-                        <div className="pt-2 space-y-2">
-                          <div className="font-mono text-xs text-bone-400 uppercase tracking-wider">
-                            CÁC KỸ THUẬT NHÁNH ({detail.subtechniques.length} SUB-TECHNIQUES):
-                          </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {detail.subtechniques.map((sub) => (
-                              <button
-                                key={sub.attack_id}
-                                type="button"
-                                onClick={() => openTechnique(sub.attack_id, detail.domain)}
-                                className="flex items-center justify-between p-2.5 text-left border border-line/60 bg-surface-elevated hover:border-attack transition-colors"
-                              >
-                                <div>
-                                  <span className="font-mono text-xs font-bold text-attack mr-2">
-                                    {sub.attack_id}
+                            {/* Nền tảng bị ảnh hưởng */}
+                            {detail.platforms.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs">
+                                <span className="text-bone-500 uppercase tracking-wider">NỀN TẢNG BỊ ẢNH HƯỞNG:</span>
+                                {detail.platforms.map((pf) => (
+                                  <span
+                                    key={pf}
+                                    className="text-bone-300 px-1.5 py-0.5 bg-surface-elevated"
+                                  >
+                                    {pf}
                                   </span>
-                                  <span className="text-xs text-bone-200">{sub.name}</span>
-                                </div>
-                                <ChevronRight className="h-3.5 w-3.5 text-bone-500" />
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </section>
+                                ))}
+                              </div>
+                            )}
 
-                  {/* =========================================================
+                            {/* Danh sách Sub-techniques */}
+                            {detail.subtechniques.length > 0 && (
+                              <div className="pt-2 space-y-2">
+                                <div className="font-mono text-xs text-bone-400 uppercase tracking-wider">
+                                  CÁC KỸ THUẬT NHÁNH ({detail.subtechniques.length} SUB-TECHNIQUES):
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                  {detail.subtechniques.map((sub) => (
+                                    <button
+                                      key={sub.attack_id}
+                                      type="button"
+                                      onClick={() => openTechnique(sub.attack_id, detail.domain)}
+                                      className="flex items-center justify-between p-2.5 text-left border border-line/60 bg-surface-elevated hover:border-attack transition-colors"
+                                    >
+                                      <div>
+                                        <span className="font-mono text-xs font-bold text-attack mr-2">
+                                          {sub.attack_id}
+                                        </span>
+                                        <span className="text-xs text-bone-200">{sub.name}</span>
+                                      </div>
+                                      <ChevronRight className="h-3.5 w-3.5 text-bone-500" />
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </section>
+
+                        {/* =========================================================
                       02. VỊ TRÍ TRONG CHUỖI TẤN CÔNG (THƯỚC 15 TACTICS VỪA KHUNG)
                      ========================================================= */}
-                  <section id="sec-02" className="space-y-4 pt-4 border-t border-line">
-                    <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
-                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
-                        MỤC 02 // ĐỊNH VỊ CHIẾN LƯỢC
-                      </span>
-                      <h2 className="font-display text-xl font-bold text-bone-100">
-                        Vị trí Trên Thước Đo 15 Tactics (v20+)
-                      </h2>
-                    </div>
+                        <section id="sec-02" className="space-y-4 pt-4 border-t border-line">
+                          <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
+                            <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
+                              MỤC 02 // ĐỊNH VỊ CHIẾN LƯỢC
+                            </span>
+                            <h2 className="font-display text-xl font-bold text-bone-100">
+                              Vị trí Trên Thước Đo 15 Tactics (v20+)
+                            </h2>
+                          </div>
 
-                    {/* Thước 15 Tactics VỪA KHÍT 100% không cuộn ngang, ST cho Stealth, DI cho Defense Impairment */}
-                    <div className="border border-line bg-surface-elevated p-3.5 rounded-xs space-y-3">
-                      <div
-                        className="w-full"
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(15, minmax(0, 1fr))',
-                          gap: '3px',
-                        }}
-                      >
-                        {ALL_15_TACTICS.map((tac) => {
-                          const isCurrent = detail.tactics.some(
-                            (t) =>
-                              t.toLowerCase() === tac.id ||
-                              t.toLowerCase() === tac.short.toLowerCase() ||
-                              t.toLowerCase().includes(tac.top.toLowerCase()),
-                          )
-                          return (
+                          {/* Thước 15 Tactics VỪA KHÍT 100% không cuộn ngang, ST cho Stealth, DI cho Defense Impairment */}
+                          <div className="border border-line bg-surface-elevated p-3.5 rounded-xs space-y-3">
                             <div
-                              key={tac.id}
-                              className={cn(
-                                'flex flex-col items-center justify-between py-1.5 px-0.5 text-center font-mono rounded-xs border transition-all relative h-[86px] overflow-hidden',
-                                isCurrent
-                                  ? 'border-[#FF5A36] bg-[#FF5A36] text-[#0A0C0B] font-black shadow-md z-10'
-                                  : 'border-line/40 bg-surface text-bone-400 hover:border-line-strong hover:text-bone-100',
-                              )}
-                              title={`${tac.short} — ${tac.top} ${tac.bot}`}
+                              className="w-full"
+                              style={{
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(15, minmax(0, 1fr))',
+                                gap: '3px',
+                              }}
                             >
-                              <span className="text-xs font-bold leading-none">{tac.short}</span>
-                              <div className="hidden sm:block text-xs tracking-tight leading-tight font-medium text-center py-0.5 select-none">
-                                <div>{tac.top}</div>
-                                <div>{tac.bot}</div>
-                              </div>
-                              {tac.isNewV19 ? (
-                                <span className={cn('text-xs font-bold leading-none', isCurrent ? 'text-ink-950' : 'text-defend')}>
-                                  <span className="sm:hidden">19</span>
-                                  <span className="hidden sm:inline">v19</span>
-                                </span>
-                              ) : (
-                                <span className="text-xs opacity-40">··</span>
-                              )}
-                              {isCurrent && (
-                                <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#FF5A36] rotate-45" />
-                              )}
+                              {ALL_15_TACTICS.map((tac) => {
+                                const isCurrent = detail.tactics.some(
+                                  (t) =>
+                                    t.toLowerCase() === tac.id ||
+                                    t.toLowerCase() === tac.short.toLowerCase() ||
+                                    t.toLowerCase().includes(tac.top.toLowerCase()),
+                                )
+                                return (
+                                  <div
+                                    key={tac.id}
+                                    className={cn(
+                                      'flex flex-col items-center justify-between py-1.5 px-0.5 text-center font-mono rounded-xs border transition-all relative h-[86px] overflow-hidden',
+                                      isCurrent
+                                        ? 'border-[#FF5A36] bg-[#FF5A36] text-[#0A0C0B] font-black shadow-md z-10'
+                                        : 'border-line/40 bg-surface text-bone-400 hover:border-line-strong hover:text-bone-100',
+                                    )}
+                                    title={`${tac.short} — ${tac.top} ${tac.bot}`}
+                                  >
+                                    <span className="text-xs font-bold leading-none">{tac.short}</span>
+                                    <div className="hidden sm:block text-xs tracking-tight leading-tight font-medium text-center py-0.5 select-none">
+                                      <div>{tac.top}</div>
+                                      <div>{tac.bot}</div>
+                                    </div>
+                                    {tac.isNewV19 ? (
+                                      <span className={cn('text-xs font-bold leading-none', isCurrent ? 'text-ink-950' : 'text-defend')}>
+                                        <span className="sm:hidden">19</span>
+                                        <span className="hidden sm:inline">v19</span>
+                                      </span>
+                                    ) : (
+                                      <span className="text-xs opacity-40">··</span>
+                                    )}
+                                    {isCurrent && (
+                                      <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#FF5A36] rotate-45" />
+                                    )}
+                                  </div>
+                                )
+                              })}
                             </div>
-                          )
-                        })}
-                      </div>
 
-                      {/* Tuyến đường kề cận (trước -> technique -> sau) */}
-                      <div className="border-t border-line/60 pt-2.5 text-xs font-mono text-bone-300">
-                        <div className="text-[13px] text-bone-400 text-center italic py-1.5 bg-surface border border-line/30 rounded-xs">
-                          CHƯA ĐỦ DỮ LIỆU ĐỂ LẬP BẢN ĐỒ TUYẾN ĐƯỜNG KỀ CẬN CHO KỸ THUẬT NÀY
-                        </div>
-                        <div className="font-mono text-xs text-bone-500 text-center pt-1.5">
-                          * Thứ tự suy ra từ quan hệ trực tiếp trong các Campaign STIX chính thức, không dùng dữ liệu giả định.
-                        </div>
-                      </div>
-                    </div>
-                  </section>
+                            {/* Tuyến đường kề cận (trước -> technique -> sau) */}
+                            <div className="border-t border-line/60 pt-2.5 text-xs font-mono text-bone-300">
+                              <div className="text-[13px] text-bone-400 text-center italic py-1.5 bg-surface border border-line/30 rounded-xs">
+                                CHƯA ĐỦ DỮ LIỆU ĐỂ LẬP BẢN ĐỒ TUYẾN ĐƯỜNG KỀ CẬN CHO KỸ THUẬT NÀY
+                              </div>
+                              <div className="font-mono text-xs text-bone-500 text-center pt-1.5">
+                                * Thứ tự suy ra từ quan hệ trực tiếp trong các Campaign STIX chính thức, không dùng dữ liệu giả định.
+                              </div>
+                            </div>
+                          </div>
+                        </section>
 
-                  {/* =========================================================
+                        {/* =========================================================
                       03. AI TỪNG DÙNG TRONG THỰC TẾ (CHÒM SAO D3-FORCE & DOT-PLOT)
                      ========================================================= */}
-                  <section id="sec-03" className="space-y-4 pt-4 border-t border-line">
-                    <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
-                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
-                        MỤC 03 // BẰNG CHỨNG THỰC TẾ
-                      </span>
-                      <h2 className="font-display text-xl font-bold text-bone-100">
-                        Chòm Sao Thực Thể &amp; Xếp Hạng Độ Phổ Biến
-                      </h2>
-                    </div>
-
-                    {/* Dot-plot độ phổ biến */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-surface-elevated border border-line font-mono text-xs">
-                      <div>
-                        <span className="text-bone-400 uppercase text-xs mr-2">XẾP HẠNG ĐỘ PHỔ BIẾN:</span>
-                        <strong className="text-attack">Hạng {popularityInfo.rank}</strong>
-                        <span className="text-bone-500"> / {popularityInfo.total} Kỹ thuật STIX 2.1</span>
-                      </div>
-                      <div className="flex items-center gap-1" title={`Độ phổ biến: ${popularityInfo.dots}/20`}>
-                        {Array.from({ length: 20 }).map((_, i) => (
-                          <span
-                            key={i}
-                            className={cn(
-                              'h-2 w-1.5 rounded-xs',
-                              i < popularityInfo.dots ? 'bg-attack' : 'bg-surface border border-line',
-                            )}
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Sơ đồ Chòm sao d3-force Deterministic Layout */}
-                    <div className="border border-line bg-surface-elevated p-3 rounded-xs space-y-2">
-                      <div className="font-mono text-xs uppercase text-bone-500 flex items-center justify-between">
-                        <span>CHÒM SAO QUAN HỆ (○ GROUP · □ SOFTWARE · △ CAMPAIGN):</span>
-                        <span>{constellationNodes.length} THỰC THỂ KẾT NỐI</span>
-                      </div>
-
-                      {constellationNodes.length === 0 ? (
-                        <div className="border border-line bg-surface p-6 text-center font-mono text-xs text-bone-400 italic rounded-xs">
-                          Chưa có liên kết với Group / Software / Campaign nào được ghi nhận trong tập dữ liệu STIX 2.1 hiện tại.
-                        </div>
-                      ) : constellationNodes.length < 6 ? (
-                        /* Khi ít hơn 6 thực thể: hiển thị dạng danh sách chi tiết có cấu trúc thay vì canvas trống trải */
-                        <div className="border border-line bg-surface p-3.5 rounded-xs space-y-2">
-                          <div className="text-xs font-mono text-bone-400 flex items-center justify-between pb-1.5 border-b border-line/60">
-                            <span className="font-bold text-bone-200">DANH SÁCH THỰC THỂ GHI NHẬN ({constellationNodes.length})</span>
-                            <span className="text-xs text-bone-500 uppercase">[BẢNG TỐI ƯU CHO &lt; 6 ĐỐI TƯỢNG]</span>
+                        <section id="sec-03" className="space-y-4 pt-4 border-t border-line">
+                          <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
+                            <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
+                              MỤC 03 // BẰNG CHỨNG THỰC TẾ
+                            </span>
+                            <h2 className="font-display text-xl font-bold text-bone-100">
+                              Chòm Sao Thực Thể &amp; Xếp Hạng Độ Phổ Biến
+                            </h2>
                           </div>
-                          <div className="divide-y divide-line/40">
-                            {constellationNodes.map((n) => {
-                              const isGroup = n.type === 'group'
-                              const isSoftware = n.type === 'software'
-                              return (
-                                <div key={n.id} className="py-2 flex items-center justify-between gap-3 font-mono text-xs">
-                                  <div className="flex items-center gap-2">
-                                    <span className={cn(
-                                      'px-2 py-0.5 rounded-xs text-xs font-bold uppercase shrink-0',
-                                      isGroup && 'border border-attack text-attack bg-attack/10',
-                                      isSoftware && 'border border-bone-400 text-bone-200 bg-surface-elevated',
-                                      !isGroup && !isSoftware && 'border border-defend text-defend bg-defend/10',
-                                    )}>
-                                      {isGroup ? '○ Group' : isSoftware ? '▫ Software' : '△ Campaign'}
-                                    </span>
-                                    <span className="font-bold text-bone-100">{n.name}</span>
-                                    <span className="text-bone-500 text-xs">({n.id})</span>
-                                  </div>
-                                  <span className="text-xs text-bone-400 font-sans italic hidden sm:inline">
-                                    Ghi nhận qua quan hệ STIX 2.1
-                                  </span>
+
+                          {/* Dot-plot độ phổ biến */}
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-surface-elevated border border-line font-mono text-xs">
+                            <div>
+                              <span className="text-bone-400 uppercase text-xs mr-2">XẾP HẠNG ĐỘ PHỔ BIẾN:</span>
+                              <strong className="text-attack">Hạng {popularityInfo.rank}</strong>
+                              <span className="text-bone-500"> / {popularityInfo.total} Kỹ thuật STIX 2.1</span>
+                            </div>
+                            <div className="flex items-center gap-1" title={`Độ phổ biến: ${popularityInfo.dots}/20`}>
+                              {Array.from({ length: 20 }).map((_, i) => (
+                                <span
+                                  key={i}
+                                  className={cn(
+                                    'h-2 w-1.5 rounded-xs',
+                                    i < popularityInfo.dots ? 'bg-attack' : 'bg-surface border border-line',
+                                  )}
+                                />
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Sơ đồ Chòm sao d3-force Deterministic Layout */}
+                          <div className="border border-line bg-surface-elevated p-3 rounded-xs space-y-2">
+                            <div className="font-mono text-xs uppercase text-bone-500 flex items-center justify-between">
+                              <span>CHÒM SAO QUAN HỆ (○ GROUP · □ SOFTWARE · △ CAMPAIGN):</span>
+                              <span>{constellationNodes.length} THỰC THỂ KẾT NỐI</span>
+                            </div>
+
+                            {constellationNodes.length === 0 ? (
+                              <div className="border border-line bg-surface p-6 text-center font-mono text-xs text-bone-400 italic rounded-xs">
+                                Chưa có liên kết với Group / Software / Campaign nào được ghi nhận trong tập dữ liệu STIX 2.1 hiện tại.
+                              </div>
+                            ) : constellationNodes.length < 6 ? (
+                              /* Khi ít hơn 6 thực thể: hiển thị dạng danh sách chi tiết có cấu trúc thay vì canvas trống trải */
+                              <div className="border border-line bg-surface p-3.5 rounded-xs space-y-2">
+                                <div className="text-xs font-mono text-bone-400 flex items-center justify-between pb-1.5 border-b border-line/60">
+                                  <span className="font-bold text-bone-200">DANH SÁCH THỰC THỂ GHI NHẬN ({constellationNodes.length})</span>
+                                  <span className="text-xs text-bone-500 uppercase">[BẢNG TỐI ƯU CHO &lt; 6 ĐỐI TƯỢNG]</span>
                                 </div>
-                              )
-                            })}
-                          </div>
-                        </div>
-                      ) : (
-                        <svg
-                          viewBox="0 0 480 260"
-                          className="w-full h-auto select-none border border-line rounded-xs bg-[#FAF8F3] dark:bg-[#0A0C0B]"
-                        >
-                          {/* Đường liên kết từ tâm đến các node */}
-                          {constellationNodes.map((n) => (
-                            <line
-                              key={`link-${n.id}`}
-                              x1="240"
-                              y1="130"
-                              x2={n.x}
-                              y2={n.y}
-                              stroke="var(--attack)"
-                              strokeOpacity="0.45"
-                              strokeWidth="1.5"
-                              strokeDasharray="3 3"
-                            />
-                          ))}
+                                <div className="divide-y divide-line/40">
+                                  {constellationNodes.map((n) => {
+                                    const isGroup = n.type === 'group'
+                                    const isSoftware = n.type === 'software'
+                                    return (
+                                      <div key={n.id} className="py-2 flex items-center justify-between gap-3 font-mono text-xs">
+                                        <div className="flex items-center gap-2">
+                                          <span className={cn(
+                                            'px-2 py-0.5 rounded-xs text-xs font-bold uppercase shrink-0',
+                                            isGroup && 'border border-attack text-attack bg-attack/10',
+                                            isSoftware && 'border border-bone-400 text-bone-200 bg-surface-elevated',
+                                            !isGroup && !isSoftware && 'border border-defend text-defend bg-defend/10',
+                                          )}>
+                                            {isGroup ? '○ Group' : isSoftware ? '▫ Software' : '△ Campaign'}
+                                          </span>
+                                          <span className="font-bold text-bone-100">{n.name}</span>
+                                          <span className="text-bone-500 text-xs">({n.id})</span>
+                                        </div>
+                                        <span className="text-xs text-bone-400 font-sans italic hidden sm:inline">
+                                          Ghi nhận qua quan hệ STIX 2.1
+                                        </span>
+                                      </div>
+                                    )
+                                  })}
+                                </div>
+                              </div>
+                            ) : (
+                              <svg
+                                viewBox="0 0 480 260"
+                                className="w-full h-auto select-none border border-line rounded-xs bg-[#FAF8F3] dark:bg-[#0A0C0B]"
+                              >
+                                {/* Đường liên kết từ tâm đến các node */}
+                                {constellationNodes.map((n) => (
+                                  <line
+                                    key={`link-${n.id}`}
+                                    x1="240"
+                                    y1="130"
+                                    x2={n.x}
+                                    y2={n.y}
+                                    stroke="var(--attack)"
+                                    strokeOpacity="0.45"
+                                    strokeWidth="1.5"
+                                    strokeDasharray="3 3"
+                                  />
+                                ))}
 
-                          {/* Node Trung tâm: Kỹ thuật hiện tại */}
-                          <circle
-                            cx="240"
-                            cy="130"
-                            r="16"
-                            fill="var(--attack)"
-                            stroke="#FFFFFF"
-                            strokeWidth="2"
-                          />
-                          <text
-                            x="240"
-                            y="134"
-                            textAnchor="middle"
-                            fill="#FFFFFF"
-                            fontSize="9.5"
-                            fontFamily="IBM Plex Mono, monospace"
-                            fontWeight="bold"
-                          >
-                            {detail.attack_id.split('.')[0]}
-                          </text>
-
-                          {/* Các node thực thể xung quanh theo chuẩn hình khối DESIGN.md */}
-                          {constellationNodes.map((n) => {
-                            const isGroup = n.type === 'group'
-                            const isSoftware = n.type === 'software'
-                            return (
-                              <g key={n.id} className="cursor-pointer group">
-                                {isGroup && (
-                                  <circle
-                                    cx={n.x}
-                                    cy={n.y}
-                                    r={n.weight + 4}
-                                    className="fill-surface stroke-attack"
-                                    strokeWidth="2"
-                                  />
-                                )}
-                                {isSoftware && (
-                                  <rect
-                                    x={n.x - n.weight - 3}
-                                    y={n.y - n.weight - 3}
-                                    width={(n.weight + 3) * 2}
-                                    height={(n.weight + 3) * 2}
-                                    className="fill-surface stroke-bone-300"
-                                    strokeWidth="2"
-                                  />
-                                )}
-                                {!isGroup && !isSoftware && (
-                                  <polygon
-                                    points={`${n.x},${n.y - 8} ${n.x + 7},${n.y + 6} ${n.x - 7},${n.y + 6}`}
-                                    className="fill-surface stroke-defend"
-                                    strokeWidth="2"
-                                  />
-                                )}
+                                {/* Node Trung tâm: Kỹ thuật hiện tại */}
+                                <circle
+                                  cx="240"
+                                  cy="130"
+                                  r="16"
+                                  fill="var(--attack)"
+                                  stroke="#FFFFFF"
+                                  strokeWidth="2"
+                                />
                                 <text
-                                  x={n.x}
-                                  y={n.y + 16}
+                                  x="240"
+                                  y="134"
                                   textAnchor="middle"
-                                  fill="var(--bone-100)"
-                                  fontSize="9"
+                                  fill="#FFFFFF"
+                                  fontSize="9.5"
                                   fontFamily="IBM Plex Mono, monospace"
                                   fontWeight="bold"
-                                  className="pointer-events-none group-hover:fill-attack transition-colors select-none"
                                 >
-                                  {n.name}
+                                  {detail.attack_id.split('.')[0]}
                                 </text>
-                              </g>
-                            )
-                          })}
-                        </svg>
-                      )}
-                    </div>
 
-                    {/* Danh sách vụ việc thực tế: 2 dòng tiếng Việt + mở rộng nguyên văn */}
-                    <div className="space-y-2 pt-1 font-sans">
-                      <div className="font-mono text-xs uppercase text-bone-400 tracking-wider">
-                        VÍ DỤ THỰC THI (PROCEDURE EXAMPLES):
-                      </div>
-                      <div className="divide-y divide-line border border-line bg-surface-elevated">
-                        {[
-                          ...detail.procedures.campaigns,
-                          ...detail.procedures.groups,
-                          ...detail.procedures.software,
-                        ]
-                          .slice(0, 8)
-                          .map((proc) => {
-                            const isProcExpanded = expandedProcedures[proc.attack_id]
-                            const cleanText = proc.description || 'Chưa có mô tả chi tiết.'
-                            return (
-                              <div key={`${proc.type}-${proc.attack_id}`} className="p-3 space-y-1.5 text-xs">
-                                <div className="flex items-center justify-between font-mono">
-                                  <span className="font-bold text-bone-100">
-                                    <span className="text-attack mr-1.5">[{proc.attack_id}]</span>
-                                    {proc.name}
-                                  </span>
-                                  <span className="text-xs uppercase text-bone-500">
-                                    {proc.type}
-                                  </span>
-                                </div>
+                                {/* Các node thực thể xung quanh theo chuẩn hình khối DESIGN.md */}
+                                {constellationNodes.map((n) => {
+                                  const isGroup = n.type === 'group'
+                                  const isSoftware = n.type === 'software'
+                                  return (
+                                    <g key={n.id} className="cursor-pointer group">
+                                      {isGroup && (
+                                        <circle
+                                          cx={n.x}
+                                          cy={n.y}
+                                          r={n.weight + 4}
+                                          className="fill-surface stroke-attack"
+                                          strokeWidth="2"
+                                        />
+                                      )}
+                                      {isSoftware && (
+                                        <rect
+                                          x={n.x - n.weight - 3}
+                                          y={n.y - n.weight - 3}
+                                          width={(n.weight + 3) * 2}
+                                          height={(n.weight + 3) * 2}
+                                          className="fill-surface stroke-bone-300"
+                                          strokeWidth="2"
+                                        />
+                                      )}
+                                      {!isGroup && !isSoftware && (
+                                        <polygon
+                                          points={`${n.x},${n.y - 8} ${n.x + 7},${n.y + 6} ${n.x - 7},${n.y + 6}`}
+                                          className="fill-surface stroke-defend"
+                                          strokeWidth="2"
+                                        />
+                                      )}
+                                      <text
+                                        x={n.x}
+                                        y={n.y + 16}
+                                        textAnchor="middle"
+                                        fill="var(--bone-100)"
+                                        fontSize="9"
+                                        fontFamily="IBM Plex Mono, monospace"
+                                        fontWeight="bold"
+                                        className="pointer-events-none group-hover:fill-attack transition-colors select-none"
+                                      >
+                                        {n.name}
+                                      </text>
+                                    </g>
+                                  )
+                                })}
+                              </svg>
+                            )}
+                          </div>
 
-                                <div className={cn('text-sm text-bone-300 leading-relaxed font-sans', !isProcExpanded && 'line-clamp-2')}>
-                                  {renderStixText(t(cleanText)).content}
-                                </div>
+                          {/* Danh sách vụ việc thực tế: 2 dòng tiếng Việt + mở rộng nguyên văn */}
+                          <div className="space-y-2 pt-1 font-sans">
+                            <div className="font-mono text-xs uppercase text-bone-400 tracking-wider">
+                              VÍ DỤ THỰC THI (PROCEDURE EXAMPLES):
+                            </div>
+                            <div className="divide-y divide-line border border-line bg-surface-elevated">
+                              {[
+                                ...detail.procedures.campaigns,
+                                ...detail.procedures.groups,
+                                ...detail.procedures.software,
+                              ]
+                                .slice(0, 8)
+                                .map((proc) => {
+                                  const isProcExpanded = expandedProcedures[proc.attack_id]
+                                  const cleanText = proc.description || 'Chưa có mô tả chi tiết.'
+                                  return (
+                                    <div key={`${proc.type}-${proc.attack_id}`} className="p-3 space-y-1.5 text-xs">
+                                      <div className="flex items-center justify-between font-mono">
+                                        <span className="font-bold text-bone-100">
+                                          <span className="text-attack mr-1.5">[{proc.attack_id}]</span>
+                                          {proc.name}
+                                        </span>
+                                        <span className="text-xs uppercase text-bone-500">
+                                          {proc.type}
+                                        </span>
+                                      </div>
 
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setExpandedProcedures((prev) => ({
-                                      ...prev,
-                                      [proc.attack_id]: !prev[proc.attack_id],
-                                    }))
-                                  }
-                                  className="font-mono text-xs text-bone-400 hover:text-bone-100 inline-flex items-center gap-1"
-                                >
-                                  {isProcExpanded ? (
-                                    <>
-                                      <ChevronUp className="h-3 w-3" />
-                                      <span>Thu gọn</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <ChevronDown className="h-3 w-3" />
-                                      <span>Mở rộng nguyên văn STIX</span>
-                                    </>
-                                  )}
-                                </button>
-                              </div>
-                            )
-                          })}
-                      </div>
-                    </div>
-                  </section>
+                                      <div className={cn('text-sm text-bone-300 leading-relaxed font-sans', !isProcExpanded && 'line-clamp-2')}>
+                                        {renderStixText(t(cleanText)).content}
+                                      </div>
 
-                  {/* =========================================================
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setExpandedProcedures((prev) => ({
+                                            ...prev,
+                                            [proc.attack_id]: !prev[proc.attack_id],
+                                          }))
+                                        }
+                                        className="font-mono text-xs text-bone-400 hover:text-bone-100 inline-flex items-center gap-1"
+                                      >
+                                        {isProcExpanded ? (
+                                          <>
+                                            <ChevronUp className="h-3 w-3" />
+                                            <span>Thu gọn</span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <ChevronDown className="h-3 w-3" />
+                                            <span>Mở rộng nguyên văn STIX</span>
+                                          </>
+                                        )}
+                                      </button>
+                                    </div>
+                                  )
+                                })}
+                            </div>
+                          </div>
+                        </section>
+
+                        {/* =========================================================
                       04. TẦM NHÌN CỦA PHÒNG THỦ (SƠ ĐỒ ĐƯỜNG CHÂN TRỜI THẬT)
                      ========================================================= */}
-                  <section id="sec-04" className="space-y-4 pt-4 border-t border-line">
-                    <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
-                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
-                        MỤC 04 // TẦM NHÌN CỦA PHÒNG THỦ
-                      </span>
-                      <h2 className="font-display text-xl font-bold text-bone-100">
-                        Sơ Đồ Đường Chân Trời: Ngoài Vành Đai vs Trong Mạng
-                      </h2>
-                    </div>
+                        <section id="sec-04" className="space-y-4 pt-4 border-t border-line">
+                          <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
+                            <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
+                              MỤC 04 // TẦM NHÌN CỦA PHÒNG THỦ
+                            </span>
+                            <h2 className="font-display text-xl font-bold text-bone-100">
+                              Sơ Đồ Đường Chân Trời: Ngoài Vành Đai vs Trong Mạng
+                            </h2>
+                          </div>
 
-                    {/* Sơ đồ Đường chân trời SVG thật (Không glow, không 2 hộp chung chung) */}
-                    <div className="border border-line bg-surface-elevated p-4 rounded-xs space-y-3">
-                      <svg
-                        viewBox="0 0 540 145"
-                        className="w-full h-auto border border-line rounded-xs select-none bg-[#FAF8F3] dark:bg-[#0A0C0B]"
-                      >
-                        {/* Vùng Ngoài ranh giới (Threat Zone) - KHÔNG TINT, hairline chuẩn DESIGN.md */}
-                        <rect
-                          x="0"
-                          y="0"
-                          width="270"
-                          height="145"
-                          fill="none"
-                          stroke="var(--line-subtle)"
-                        />
-                        <text
-                          x="135"
-                          y="24"
-                          textAnchor="middle"
-                          fill="var(--attack)"
-                          fontSize="10"
-                          fontFamily="IBM Plex Mono, monospace"
-                          fontWeight="bold"
-                        >
-                          BÊN NGOÀI TẦM NHÌN (NGOÀI VÀNH ĐAI)
-                        </text>
+                          {/* Sơ đồ Đường chân trời SVG thật (Không glow, không 2 hộp chung chung) */}
+                          <div className="border border-line bg-surface-elevated p-4 rounded-xs space-y-3">
+                            <svg
+                              viewBox="0 0 540 145"
+                              className="w-full h-auto border border-line rounded-xs select-none bg-[#FAF8F3] dark:bg-[#0A0C0B]"
+                            >
+                              {/* Vùng Ngoài ranh giới (Threat Zone) - KHÔNG TINT, hairline chuẩn DESIGN.md */}
+                              <rect
+                                x="0"
+                                y="0"
+                                width="270"
+                                height="145"
+                                fill="none"
+                                stroke="var(--line-subtle)"
+                              />
+                              <text
+                                x="135"
+                                y="24"
+                                textAnchor="middle"
+                                fill="var(--attack)"
+                                fontSize="10"
+                                fontFamily="IBM Plex Mono, monospace"
+                                fontWeight="bold"
+                              >
+                                BÊN NGOÀI TẦM NHÌN (NGOÀI VÀNH ĐAI)
+                              </text>
 
-                        {/* Đường chân trời (Horizon boundary) */}
-                        <line
-                          x1="270"
-                          y1="0"
-                          x2="270"
-                          y2="145"
-                          stroke="var(--attack)"
-                          strokeWidth="2"
-                          strokeDasharray="4 3"
-                        />
-                        <rect
-                          x="180"
-                          y="122"
-                          width="180"
-                          height="18"
-                          rx="2"
-                          className="fill-surface stroke-attack"
-                          strokeWidth="1"
-                        />
-                        <text
-                          x="270"
-                          y="134"
-                          textAnchor="middle"
-                          fill="var(--attack)"
-                          fontSize="8.5"
-                          fontFamily="IBM Plex Mono, monospace"
-                          fontWeight="bold"
-                        >
-                          [ RANH GIỚI VÀNH ĐAI MẠNG ]
-                        </text>
+                              {/* Đường chân trời (Horizon boundary) */}
+                              <line
+                                x1="270"
+                                y1="0"
+                                x2="270"
+                                y2="145"
+                                stroke="var(--attack)"
+                                strokeWidth="2"
+                                strokeDasharray="4 3"
+                              />
+                              <rect
+                                x="180"
+                                y="122"
+                                width="180"
+                                height="18"
+                                rx="2"
+                                className="fill-surface stroke-attack"
+                                strokeWidth="1"
+                              />
+                              <text
+                                x="270"
+                                y="134"
+                                textAnchor="middle"
+                                fill="var(--attack)"
+                                fontSize="8.5"
+                                fontFamily="IBM Plex Mono, monospace"
+                                fontWeight="bold"
+                              >
+                                [ RANH GIỚI VÀNH ĐAI MẠNG ]
+                              </text>
 
-                        {/* Vùng Trong ranh giới (Defense Zone) - KHÔNG TINT */}
-                        <rect
-                          x="270"
-                          y="0"
-                          width="270"
-                          height="145"
-                          fill="none"
-                          stroke="var(--line-subtle)"
-                        />
-                        <text
-                          x="405"
-                          y="24"
-                          textAnchor="middle"
-                          fill="var(--defend)"
-                          fontSize="10"
-                          fontFamily="IBM Plex Mono, monospace"
-                          fontWeight="bold"
-                        >
-                          TRONG VÙNG KIỂM SOÁT (NỘI BỘ)
-                        </text>
+                              {/* Vùng Trong ranh giới (Defense Zone) - KHÔNG TINT */}
+                              <rect
+                                x="270"
+                                y="0"
+                                width="270"
+                                height="145"
+                                fill="none"
+                                stroke="var(--line-subtle)"
+                              />
+                              <text
+                                x="405"
+                                y="24"
+                                textAnchor="middle"
+                                fill="var(--defend)"
+                                fontSize="10"
+                                fontFamily="IBM Plex Mono, monospace"
+                                fontWeight="bold"
+                              >
+                                TRONG VÙNG KIỂM SOÁT (NỘI BỘ)
+                              </text>
 
-                        {/* Vẽ vector luồng theo ranh giới kỹ thuật */}
-                        {boundaryType === 'cross' ? (
-                          <g>
-                            {/* Giai đoạn 1: Ngoài mạng */}
-                            <circle cx="95" cy="72" r="14" fill="#F59E0B" stroke="#FFFFFF" strokeWidth="2" />
-                            <text x="95" y="76" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">1</text>
-                            <text x="95" y="98" textAnchor="middle" fill="var(--bone-100)" fontSize="9" fontFamily="IBM Plex Mono" fontWeight="bold">{crossStages.stage1}</text>
+                              {/* Vẽ vector luồng theo ranh giới kỹ thuật */}
+                              {boundaryType === 'cross' ? (
+                                <g>
+                                  {/* Giai đoạn 1: Ngoài mạng */}
+                                  <circle cx="95" cy="72" r="14" fill="#F59E0B" stroke="#FFFFFF" strokeWidth="2" />
+                                  <text x="95" y="76" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">1</text>
+                                  <text x="95" y="98" textAnchor="middle" fill="var(--bone-100)" fontSize="9" fontFamily="IBM Plex Mono" fontWeight="bold">{crossStages.stage1}</text>
 
-                            {/* Mũi tên xuyên ranh giới */}
-                            <path d="M 115 72 L 255 72" stroke="var(--attack)" strokeWidth="2.5" strokeDasharray="3 3" />
-                            <polygon points="265,72 253,67 253,77" fill="var(--attack)" />
+                                  {/* Mũi tên xuyên ranh giới */}
+                                  <path d="M 115 72 L 255 72" stroke="var(--attack)" strokeWidth="2.5" strokeDasharray="3 3" />
+                                  <polygon points="265,72 253,67 253,77" fill="var(--attack)" />
 
-                            {/* Giai đoạn 2: Tại ranh giới */}
-                            <circle cx="270" cy="72" r="14" fill="var(--attack)" stroke="#FFFFFF" strokeWidth="2" />
-                            <text x="270" y="76" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">2</text>
-                            <text x="270" y="98" textAnchor="middle" fill="var(--attack)" fontSize="9" fontFamily="IBM Plex Mono" fontWeight="bold">{crossStages.stage2}</text>
+                                  {/* Giai đoạn 2: Tại ranh giới */}
+                                  <circle cx="270" cy="72" r="14" fill="var(--attack)" stroke="#FFFFFF" strokeWidth="2" />
+                                  <text x="270" y="76" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">2</text>
+                                  <text x="270" y="98" textAnchor="middle" fill="var(--attack)" fontSize="9" fontFamily="IBM Plex Mono" fontWeight="bold">{crossStages.stage2}</text>
 
-                            {/* Mũi tên vào trong máy trạm */}
-                            <path d="M 285 72 L 425 72" stroke="var(--defend)" strokeWidth="2.5" />
-                            <polygon points="435,72 423,67 423,77" fill="var(--defend)" />
+                                  {/* Mũi tên vào trong máy trạm */}
+                                  <path d="M 285 72 L 425 72" stroke="var(--defend)" strokeWidth="2.5" />
+                                  <polygon points="435,72 423,67 423,77" fill="var(--defend)" />
 
-                            {/* Giai đoạn 3: Trong endpoint */}
-                            <circle cx="445" cy="72" r="14" fill="var(--defend)" stroke="#FFFFFF" strokeWidth="2" />
-                            <text x="445" y="76" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">3</text>
-                            <text x="445" y="98" textAnchor="middle" fill="var(--defend)" fontSize="9" fontFamily="IBM Plex Mono" fontWeight="bold">{crossStages.stage3}</text>
-                          </g>
-                        ) : boundaryType === 'pre' ? (
-                          <g>
-                            <circle cx="135" cy="72" r="16" fill="var(--attack)" stroke="#FFFFFF" strokeWidth="2" />
-                            <text x="135" y="76" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">{detail.attack_id}</text>
-                            <text x="135" y="100" textAnchor="middle" fill="var(--attack)" fontSize="9.5" fontFamily="IBM Plex Mono" fontWeight="bold">Hoàn toàn ngoài mạng</text>
-                            <g>
-                              <rect x="295" y="55" width="220" height="36" rx="2" fill="none" stroke="var(--line)" strokeDasharray="3 2" />
-                              <text x="405" y="71" textAnchor="middle" fill="var(--bone-300)" fontSize="9" fontFamily="IBM Plex Mono" fontWeight="bold">NGOÀI TẦM NHÌN LOG NỘI BỘ</text>
-                              <text x="405" y="83" textAnchor="middle" fill="var(--bone-500)" fontSize="8" fontFamily="IBM Plex Mono">Cần nguồn Threat Intel bên ngoài</text>
-                            </g>
-                          </g>
-                        ) : (
-                          <g>
-                            <g>
-                              <rect x="25" y="55" width="220" height="36" rx="2" fill="none" stroke="var(--line)" strokeDasharray="3 2" />
-                              <text x="135" y="71" textAnchor="middle" fill="var(--bone-300)" fontSize="9" fontFamily="IBM Plex Mono" fontWeight="bold">KHÔNG PHÁT SINH TỪ NGOÀI</text>
-                              <text x="135" y="83" textAnchor="middle" fill="var(--bone-500)" fontSize="8" fontFamily="IBM Plex Mono">Thực thi trực tiếp trong ranh giới mạng</text>
-                            </g>
-                            <circle cx="405" cy="72" r="16" fill="var(--defend)" stroke="#FFFFFF" strokeWidth="2" />
-                            <text x="405" y="76" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">{detail.attack_id}</text>
-                            <text x="405" y="100" textAnchor="middle" fill="var(--defend)" fontSize="9.5" fontFamily="IBM Plex Mono" fontWeight="bold">Thực thi trên Endpoint</text>
-                          </g>
-                        )}
-                      </svg>
+                                  {/* Giai đoạn 3: Trong endpoint */}
+                                  <circle cx="445" cy="72" r="14" fill="var(--defend)" stroke="#FFFFFF" strokeWidth="2" />
+                                  <text x="445" y="76" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">3</text>
+                                  <text x="445" y="98" textAnchor="middle" fill="var(--defend)" fontSize="9" fontFamily="IBM Plex Mono" fontWeight="bold">{crossStages.stage3}</text>
+                                </g>
+                              ) : boundaryType === 'pre' ? (
+                                <g>
+                                  <circle cx="135" cy="72" r="16" fill="var(--attack)" stroke="#FFFFFF" strokeWidth="2" />
+                                  <text x="135" y="76" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">{detail.attack_id}</text>
+                                  <text x="135" y="100" textAnchor="middle" fill="var(--attack)" fontSize="9.5" fontFamily="IBM Plex Mono" fontWeight="bold">Hoàn toàn ngoài mạng</text>
+                                  <g>
+                                    <rect x="295" y="55" width="220" height="36" rx="2" fill="none" stroke="var(--line)" strokeDasharray="3 2" />
+                                    <text x="405" y="71" textAnchor="middle" fill="var(--bone-300)" fontSize="9" fontFamily="IBM Plex Mono" fontWeight="bold">NGOÀI TẦM NHÌN LOG NỘI BỘ</text>
+                                    <text x="405" y="83" textAnchor="middle" fill="var(--bone-500)" fontSize="8" fontFamily="IBM Plex Mono">Cần nguồn Threat Intel bên ngoài</text>
+                                  </g>
+                                </g>
+                              ) : (
+                                <g>
+                                  <g>
+                                    <rect x="25" y="55" width="220" height="36" rx="2" fill="none" stroke="var(--line)" strokeDasharray="3 2" />
+                                    <text x="135" y="71" textAnchor="middle" fill="var(--bone-300)" fontSize="9" fontFamily="IBM Plex Mono" fontWeight="bold">KHÔNG PHÁT SINH TỪ NGOÀI</text>
+                                    <text x="135" y="83" textAnchor="middle" fill="var(--bone-500)" fontSize="8" fontFamily="IBM Plex Mono">Thực thi trực tiếp trong ranh giới mạng</text>
+                                  </g>
+                                  <circle cx="405" cy="72" r="16" fill="var(--defend)" stroke="#FFFFFF" strokeWidth="2" />
+                                  <text x="405" y="76" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">{detail.attack_id}</text>
+                                  <text x="405" y="100" textAnchor="middle" fill="var(--defend)" fontSize="9.5" fontFamily="IBM Plex Mono" fontWeight="bold">Thực thi trên Endpoint</text>
+                                </g>
+                              )}
+                            </svg>
 
-                      {/* Lời giải thích riêng cho từng kỹ thuật cụ thể */}
-                      <div className="text-sm text-bone-300 font-sans leading-relaxed pt-1">
-                        <strong>❖ Nhận định thực chiến cho {detail.attack_id}: </strong>
-                        <span>{tacticalInsight}</span>
-                      </div>
-                    </div>
-                  </section>
+                            {/* Lời giải thích riêng cho từng kỹ thuật cụ thể */}
+                            <div className="text-sm text-bone-300 font-sans leading-relaxed pt-1">
+                              <strong>❖ Nhận định thực chiến cho {detail.attack_id}: </strong>
+                              <span>{tacticalInsight}</span>
+                            </div>
+                          </div>
+                        </section>
                       </div>
                     )}
                   </section>

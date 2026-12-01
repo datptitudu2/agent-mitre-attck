@@ -5,9 +5,9 @@ from apps.api.app.config import get_settings
 from apps.api.app.db import SupabaseDataClient
 
 DDL = """
--- ==============================================================================
+-- 
 -- PHASE 2 & 3: SIGMA RULES & ML FEATURE RECIPES (0003_sigma_and_ml.sql)
--- ==============================================================================
+-- 
 
 CREATE TABLE IF NOT EXISTS public.sigma_rules (
     id TEXT PRIMARY KEY,

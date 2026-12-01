@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import Fuse from 'fuse.js'
 import {
   Bookmark,
+  BookOpen,
   ChevronDown,
   ChevronRight,
   Flame,
@@ -48,6 +49,9 @@ interface TacticColumnProps {
   maxUsage: number
   bookmarkedIds: Set<string>
   coveredIds: Map<string, number>
+  playbookIds: Set<string>
+  playbookParentIds: Set<string>
+  autoExpandPlaybooks: boolean
   onOpenTechnique: (attackId: string, domain: AttackDomain) => void
 }
 
@@ -58,6 +62,9 @@ const TacticColumnCard = memo(function TacticColumnCard({
   maxUsage,
   bookmarkedIds,
   coveredIds,
+  playbookIds,
+  playbookParentIds,
+  autoExpandPlaybooks,
   onOpenTechnique,
 }: TacticColumnProps) {
   const [expandedParents, setExpandedParents] = useState<Record<string, boolean>>({})
@@ -70,24 +77,24 @@ const TacticColumnCard = memo(function TacticColumnCard({
   }
 
   return (
-    <div className="flex w-[248px] shrink-0 flex-col rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white/80 dark:bg-slate-900/55">
+    <div className="flex w-[256px] shrink-0 flex-col rounded-xs border border-line bg-surface-elevated">
       {/* Sticky Tactic Header */}
       <div
         title={meta.viHint}
-        className="sticky top-0 z-10 rounded-t-2xl border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3"
+        className="sticky top-0 z-10 border-b border-line bg-surface-elevated p-3"
         style={{ borderTop: `3px solid ${meta.accentHex}` }}
       >
         <div className="flex items-center justify-between gap-1.5">
-          <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <span className="font-mono text-xs font-semibold text-bone-400">
             {column.attack_id}
           </span>
           <div className="flex items-center gap-1">
             {meta.isSplitV19 && (
-              <span className="rounded bg-pink-500/15 px-1.5 py-0.5 font-mono text-xs font-semibold text-pink-600 dark:text-pink-300">
-                v19 Split
+              <span className="rounded-xs border border-attack/40 bg-attack/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-attack">
+                v19
               </span>
             )}
-            <span className="rounded-full bg-slate-200/80 dark:bg-slate-800 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <span className="rounded-xs border border-line bg-surface px-1.5 py-0.5 font-mono text-xs font-semibold text-bone-300">
               {column.techniques.length}
             </span>
           </div>
@@ -95,14 +102,14 @@ const TacticColumnCard = memo(function TacticColumnCard({
 
         <div className="mt-1 flex items-center gap-1.5">
           <Icon className="h-4 w-4 shrink-0" style={{ color: meta.accentHex }} />
-          <h3 className="font-mono text-xs font-bold leading-snug text-slate-900 dark:text-white truncate uppercase tracking-tight">
+          <h3 className="font-mono text-xs font-bold leading-snug text-bone-100 truncate uppercase tracking-tight">
             {column.name}
           </h3>
         </div>
-        <p className="mt-0.5 font-sans text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
+        <p className="mt-0.5 font-sans text-sm font-semibold text-bone-100 truncate">
           {meta.viTitle}
         </p>
-        <p className="mt-0.5 font-sans text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-snug">
+        <p className="mt-0.5 font-sans text-xs text-bone-400 line-clamp-2 leading-snug">
           {meta.viHint}
         </p>
       </div>
@@ -110,7 +117,9 @@ const TacticColumnCard = memo(function TacticColumnCard({
       {/* Danh sách Technique trong cột */}
       <div className="flex-1 space-y-1.5 p-2">
         {column.techniques.map((tech: MatrixTechniqueItem) => {
-          const isExpanded = Boolean(expandedParents[tech.attack_id])
+          const hasDirectPlaybook = playbookIds.has(tech.attack_id)
+          const hasChildPlaybook = playbookParentIds.has(tech.attack_id)
+          const isExpanded = Boolean(expandedParents[tech.attack_id]) || (autoExpandPlaybooks && hasChildPlaybook)
           const isBookmarked = bookmarkedIds.has(tech.attack_id)
           const covScore = coveredIds.get(tech.attack_id)
 
@@ -121,8 +130,8 @@ const TacticColumnCard = memo(function TacticColumnCard({
             heatClass =
               covScore !== undefined
                 ? covScore >= 70
-                  ? 'border-l-4 border-l-emerald-500 bg-emerald-500/15'
-                  : 'border-l-4 border-l-amber-500 bg-amber-500/15'
+                  ? 'border-l-4 border-l-defend bg-defend/10'
+                  : 'border-l-4 border-l-caution bg-caution/10'
                 : 'opacity-65'
           }
 
@@ -132,9 +141,9 @@ const TacticColumnCard = memo(function TacticColumnCard({
             <div
               key={tech.attack_id}
               className={cn(
-                'rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-950/60 transition-all hover:border-cyan-500/50',
+                'rounded-xs border border-line bg-surface transition-colors hover:border-line-strong',
                 heatClass,
-                isActive && '!border-[#FF5A36] !ring-2 !ring-[#FF5A36] shadow-[0_0_20px_rgba(255,90,54,0.6)] !bg-[#FF5A36]/20 z-10',
+                isActive && '!border-attack !bg-attack/15 z-10',
               )}
             >
               <div className="flex items-start justify-between gap-1 p-2">
@@ -147,32 +156,42 @@ const TacticColumnCard = memo(function TacticColumnCard({
                     <span
                       className={cn(
                         'font-mono text-xs font-semibold',
-                        isActive
-                          ? 'text-[#FF5A36] font-black'
-                          : 'text-cyan-700 dark:text-cyan-400',
+                        isActive ? 'text-attack font-bold' : 'text-bone-300',
                       )}
                     >
                       {tech.attack_id}
                     </span>
+                    {(hasDirectPlaybook || hasChildPlaybook) && (
+                      <span
+                        title={
+                          hasDirectPlaybook
+                            ? 'Đã có Hồ sơ 5 mắt xích chuyên sâu'
+                            : 'Có kỹ thuật nhánh đã biên soạn Hồ sơ 5 mắt xích'
+                        }
+                        className="rounded-xs border border-defend/50 bg-defend/10 px-1 py-0.2 font-mono text-xs font-bold text-defend"
+                      >
+                        5M
+                      </span>
+                    )}
                     {tech.is_new && (
-                      <span className="rounded bg-emerald-500/20 px-1 py-0.2 font-mono text-xs font-bold text-emerald-600 dark:text-emerald-300">
+                      <span className="rounded-xs border border-defend/40 bg-defend/15 px-1 py-0.2 font-mono text-xs font-bold text-defend">
                         NEW
                       </span>
                     )}
                     {!tech.is_new && tech.is_changed && (
-                      <span className="rounded bg-amber-500/15 px-1 py-0.2 font-mono text-xs text-amber-600 dark:text-amber-300">
+                      <span className="rounded-xs border border-caution/40 bg-caution/10 px-1 py-0.2 font-mono text-xs text-caution">
                         Đổi
                       </span>
                     )}
                     {isBookmarked && (
-                      <Bookmark className="h-3 w-3 text-amber-400 fill-amber-400" />
+                      <Bookmark className="h-3 w-3 text-caution fill-caution" />
                     )}
                   </div>
-                  <div className="mt-0.5 text-[13px] font-medium leading-snug text-slate-800 dark:text-slate-100">
+                  <div className="mt-0.5 text-[13px] font-medium leading-snug text-bone-100">
                     {tech.name}
                   </div>
                   {heatmapMode === 'popularity' && tech.usage_count > 0 && (
-                    <div className="mt-1 font-mono text-xs text-rose-500 dark:text-rose-300">
+                    <div className="mt-1 font-mono text-xs text-attack">
                       {tech.usage_count} Groups/Software
                     </div>
                   )}
@@ -184,7 +203,7 @@ const TacticColumnCard = memo(function TacticColumnCard({
                     onClick={() => toggleSub(tech.attack_id)}
                     aria-expanded={isExpanded}
                     aria-label={`Mở ${tech.subtechnique_count} sub-techniques của ${tech.attack_id}`}
-                    className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-1.5 py-0.5 font-mono text-xs text-slate-500 hover:text-cyan-500"
+                    className="inline-flex items-center gap-0.5 rounded-xs border border-line bg-surface-elevated px-1.5 py-0.5 font-mono text-xs text-bone-400 hover:text-bone-100 hover:border-line-strong"
                   >
                     <span>.{tech.subtechnique_count}</span>
                     {isExpanded ? (
@@ -198,32 +217,40 @@ const TacticColumnCard = memo(function TacticColumnCard({
 
               {/* Accordion Sub-techniques (chỉ mount khi mở để cuộn 60fps siêu mượt) */}
               {isExpanded && tech.subtechniques.length > 0 && (
-                <div className="border-t border-slate-200/70 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/70 p-1.5 space-y-1">
+                <div className="border-t border-line bg-surface-elevated p-1.5 space-y-1">
                   {tech.subtechniques.map((sub) => {
                     const isSubActive = sub.attack_id === activeAttackId
+                    const subHasPlaybook = playbookIds.has(sub.attack_id)
                     return (
                       <button
                         key={sub.attack_id}
                         type="button"
                         onClick={() => onOpenTechnique(sub.attack_id, domain)}
                         className={cn(
-                          'flex w-full items-center justify-between gap-1 rounded-lg px-2 py-1 text-left text-xs transition-all',
+                          'flex w-full items-center justify-between gap-1 rounded-xs px-2 py-1 text-left text-xs transition-colors',
                           isSubActive
-                            ? 'ring-2 ring-attack bg-attack-muted/40 font-bold text-attack shadow-[0_0_8px_rgba(255,90,54,0.3)]'
-                            : 'hover:bg-cyan-500/10',
+                            ? 'border border-attack bg-attack/15 font-bold text-attack'
+                            : 'hover:bg-surface',
                         )}
                       >
-                        <span className="truncate text-slate-700 dark:text-slate-200">
-                          <span className="font-mono text-cyan-600 dark:text-cyan-400 mr-1">
+                        <span className="truncate text-bone-200">
+                          <span className="font-mono text-bone-400 mr-1">
                             {sub.attack_id.split('.')[1] ? `.${sub.attack_id.split('.')[1]}` : sub.attack_id}
                           </span>
                           {sub.name}
                         </span>
-                        {sub.is_new && (
-                          <span className="rounded bg-emerald-500/20 px-1 font-mono text-xs text-emerald-400 shrink-0">
-                            NEW
-                          </span>
-                        )}
+                        <span className="flex items-center gap-1 shrink-0">
+                          {subHasPlaybook && (
+                            <span className="rounded-xs border border-defend/50 bg-defend/10 px-1 font-mono text-xs font-bold text-defend">
+                              5M
+                            </span>
+                          )}
+                          {sub.is_new && (
+                            <span className="rounded-xs bg-defend/15 px-1 font-mono text-xs text-defend">
+                              NEW
+                            </span>
+                          )}
+                        </span>
                       </button>
                     )
                   })}
@@ -251,12 +278,29 @@ export function MatrixPage() {
   const [heatmapMode, setHeatmapMode] = useState<HeatmapMode>('off')
   const [onlyNew, setOnlyNew] = useState(false)
   const [onlyBookmarked, setOnlyBookmarked] = useState(false)
+  const [onlyPlaybooks, setOnlyPlaybooks] = useState(false)
   const [showSplitBanner, setShowSplitBanner] = useState(true)
 
   const { data: matrix, isLoading } = useQuery({
     queryKey: ['matrix', domain],
     queryFn: () => apiFetch<MatrixPayload>(`/api/matrix/${domain}`),
   })
+
+  const { data: playbookListData } = useQuery({
+    queryKey: ['playbook-ids'],
+    queryFn: () => apiFetch<{ attack_ids: string[] }>('/api/detection/playbooks'),
+  })
+
+  const { playbookIds, playbookParentIds } = useMemo(() => {
+    const exact = new Set<string>(playbookListData?.attack_ids ?? [])
+    const parents = new Set<string>()
+    for (const id of exact) {
+      if (id.includes('.')) {
+        parents.add(id.split('.')[0])
+      }
+    }
+    return { playbookIds: exact, playbookParentIds: parents }
+  }, [playbookListData])
 
   const { bookmarks } = useBookmarks()
   const { layers } = useCoverageLayers(domain)
@@ -334,6 +378,9 @@ export function MatrixPage() {
         if (onlyBookmarked && !bookmarkedIds.has(t.attack_id)) {
           return false
         }
+        if (onlyPlaybooks && !playbookIds.has(t.attack_id) && !playbookParentIds.has(t.attack_id)) {
+          return false
+        }
         return true
       })
 
@@ -350,7 +397,7 @@ export function MatrixPage() {
       maxUsage: highest,
       visibleTechCount: uniqueVisible.size,
     }
-  }, [matrix, matchedIds, selectedPlatform, onlyNew, onlyBookmarked, bookmarkedIds])
+  }, [matrix, matchedIds, selectedPlatform, onlyNew, onlyBookmarked, onlyPlaybooks, bookmarkedIds, playbookIds, playbookParentIds])
 
   const switchDomain = (next: AttackDomain) => {
     setSelectedPlatform('ALL')
@@ -360,22 +407,26 @@ export function MatrixPage() {
   return (
     <div className="space-y-4">
       {/* Thanh tiêu đề & chuyển Domain */}
-      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center border-b border-line pb-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-bone-100 flex flex-wrap items-center gap-2.5">
             <span>Matrix Explorer</span>
             {matrix && (
-              <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-0.5 font-mono text-xs text-cyan-700 dark:text-cyan-300">
-                v{matrix.version} • {matrix.tactics.length} Tactics • {visibleTechCount} Techniques
+              <span className="rounded-xs border border-line bg-surface-elevated px-2.5 py-0.5 font-mono text-xs text-bone-300">
+                v{matrix.version} · {matrix.tactics.length} Tactics · {visibleTechCount} Techniques
               </span>
             )}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Nhấn vào bất kỳ Technique nào để mở bảng phân tích Detection Strategy → Analytic → Data Component ngay tại chỗ.
+          <p className="text-sm text-bone-400 mt-1">
+            Nhấn vào bất kỳ Technique nào để mở Hồ sơ 5 mắt xích &amp; Detection Strategy. Nhãn{' '}
+            <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded-xs border border-defend/50 bg-defend/10 text-defend">
+              5M
+            </span>{' '}
+            đánh dấu kỹ thuật đã biên soạn hồ sơ chuyên sâu.
           </p>
         </div>
 
-        <div className="inline-flex rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 p-1">
+        <div className="inline-flex rounded-xs border border-line bg-surface-elevated p-1 self-start">
           {DOMAIN_TABS.map((tab) => (
             <button
               key={tab.id}
@@ -383,10 +434,10 @@ export function MatrixPage() {
               onClick={() => switchDomain(tab.id)}
               title={tab.desc}
               className={cn(
-                'rounded-xl px-4 py-2 text-xs font-semibold transition-all',
+                'rounded-xs px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors whitespace-nowrap',
                 domain === tab.id
-                  ? 'bg-gradient-to-r from-cyan-500 to-violet-600 text-white shadow'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800',
+                  ? 'bg-attack text-[#0A0C0B] font-bold'
+                  : 'text-bone-400 hover:text-bone-100 hover:bg-surface',
               )}
             >
               {tab.label}
@@ -397,16 +448,16 @@ export function MatrixPage() {
 
       {/* Banner giải thích việc tách Defense Evasion -> Stealth & Defense Impairment (v19+) */}
       {domain === 'enterprise-attack' && showSplitBanner && (
-        <div className="flex items-start justify-between gap-4 rounded-2xl border border-purple-500/35 bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-cyan-500/10 px-4 py-3 text-xs text-slate-700 dark:text-slate-200">
+        <div className="flex items-start justify-between gap-4 rounded-xs border border-line bg-surface-elevated px-4 py-3 text-sm text-bone-200">
           <div className="flex items-start gap-2.5">
-            <Info className="h-4 w-4 text-purple-500 shrink-0 mt-0.5" />
+            <Info className="h-4 w-4 text-attack shrink-0 mt-0.5" />
             <div>
-              <strong>Lưu ý cho người học:</strong> Nhiều giáo trình cũ vẫn ghi Enterprise có{' '}
+              <strong className="text-bone-100">Lưu ý cho người học:</strong> Nhiều giáo trình cũ vẫn ghi Enterprise có{' '}
               <em>&ldquo;14 Tactics&rdquo;</em>. Từ <strong>ATT&amp;CK v19 (04/2026)</strong>, tactic{' '}
-              <code>Defense Evasion (TA0005)</code> đã được tách thành{' '}
-              <strong className="text-purple-600 dark:text-purple-300">Stealth (TA0005 — ẩn mình ngụy trang)</strong>{' '}
+              <code className="font-mono text-xs text-bone-100">Defense Evasion (TA0005)</code> đã được tách thành{' '}
+              <strong className="text-defend">Stealth (TA0005 — ẩn mình ngụy trang)</strong>{' '}
               và{' '}
-              <strong className="text-pink-600 dark:text-pink-300">
+              <strong className="text-attack">
                 Defense Impairment (TA0112 — chủ động tắt/phá công cụ bảo mật)
               </strong>
               , nâng tổng số lên <strong>15 cột Tactic</strong>.
@@ -416,7 +467,7 @@ export function MatrixPage() {
             type="button"
             onClick={() => setShowSplitBanner(false)}
             aria-label="Ẩn thông báo giải thích 15 tactics"
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-white"
+            className="text-bone-400 hover:text-bone-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -424,27 +475,27 @@ export function MatrixPage() {
       )}
 
       {/* Thanh công cụ Lọc, Tìm kiếm & Heatmap */}
-      <div className="glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+      <div className="rounded-xs border border-line bg-surface-elevated p-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
           <div className="relative flex-1 min-w-[220px] max-w-sm">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-bone-400" />
             <input
               type="search"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Lọc nhanh theo ID hoặc tên (vd: Prompt, PowerShell, T1562)..."
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none"
+              placeholder="Lọc nhanh theo ID hoặc tên (vd: LSASS, PowerShell, T1562)..."
+              className="w-full rounded-xs border border-line bg-surface pl-9 pr-3 py-1.5 text-xs text-bone-100 placeholder:text-bone-500 focus:border-attack focus:outline-none"
             />
           </div>
 
-          {/* Lọc Platform (bao gồm AI của v20!) */}
+          {/* Lọc Platform */}
           <div className="inline-flex items-center gap-1.5">
-            <Filter className="h-3.5 w-3.5 text-slate-400" />
+            <Filter className="h-3.5 w-3.5 text-bone-400" />
             <select
               aria-label="Lọc theo nền tảng Platform"
               value={selectedPlatform}
               onChange={(e) => setSelectedPlatform(e.target.value)}
-              className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-cyan-500 focus:outline-none"
+              className="rounded-xs border border-line bg-surface px-2.5 py-1.5 text-xs text-bone-200 focus:border-attack focus:outline-none"
             >
               <option value="ALL">Tất cả Platform ({matrix?.platforms.length ?? 0})</option>
               {(matrix?.platforms ?? []).map((pf) => (
@@ -457,12 +508,26 @@ export function MatrixPage() {
 
           <button
             type="button"
+            onClick={() => setOnlyPlaybooks((v) => !v)}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-xs border px-2.5 py-1.5 font-mono text-xs font-semibold transition-colors whitespace-nowrap',
+              onlyPlaybooks
+                ? 'border-defend bg-defend/15 text-defend'
+                : 'border-line bg-surface text-bone-300 hover:border-line-strong hover:text-bone-100',
+            )}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>Hồ sơ 5 mắt xích ({playbookIds.size})</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setOnlyNew((v) => !v)}
             className={cn(
-              'inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors',
+              'inline-flex items-center gap-1 rounded-xs border px-2.5 py-1.5 font-mono text-xs font-medium transition-colors whitespace-nowrap',
               onlyNew
-                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300',
+                ? 'border-defend bg-defend/15 text-defend'
+                : 'border-line bg-surface text-bone-300 hover:border-line-strong hover:text-bone-100',
             )}
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -473,10 +538,10 @@ export function MatrixPage() {
             type="button"
             onClick={() => setOnlyBookmarked((v) => !v)}
             className={cn(
-              'inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors',
+              'inline-flex items-center gap-1 rounded-xs border px-2.5 py-1.5 font-mono text-xs font-medium transition-colors whitespace-nowrap',
               onlyBookmarked
-                ? 'border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300',
+                ? 'border-caution bg-caution/15 text-caution'
+                : 'border-line bg-surface text-bone-300 hover:border-line-strong hover:text-bone-100',
             )}
           >
             <Bookmark className="h-3.5 w-3.5" />
@@ -486,8 +551,8 @@ export function MatrixPage() {
 
         {/* Chế độ Heatmap */}
         <div className="flex items-center gap-1.5">
-          <Flame className="h-4 w-4 text-rose-500" />
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Heatmap:</span>
+          <Flame className="h-4 w-4 text-attack" />
+          <span className="font-mono text-xs text-bone-400">Heatmap:</span>
           {(
             [
               { id: 'off', label: 'Tắt' },
@@ -500,10 +565,10 @@ export function MatrixPage() {
               type="button"
               onClick={() => setHeatmapMode(mode.id)}
               className={cn(
-                'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors',
+                'rounded-xs px-2.5 py-1 font-mono text-xs font-medium transition-colors whitespace-nowrap border',
                 heatmapMode === mode.id
-                  ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/40'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800',
+                  ? 'border-attack bg-attack/15 text-attack font-bold'
+                  : 'border-transparent text-bone-400 hover:text-bone-100 hover:border-line',
               )}
             >
               {mode.label}
@@ -518,7 +583,7 @@ export function MatrixPage() {
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-[540px] w-[248px] shrink-0 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-slate-800/60"
+              className="h-[540px] w-[256px] shrink-0 animate-pulse rounded-xs bg-surface-elevated border border-line"
             />
           ))}
         </div>
@@ -527,7 +592,7 @@ export function MatrixPage() {
           role="region"
           aria-label={`Ma trận MITRE ATT&CK ${domain}`}
           tabIndex={0}
-          className="overflow-x-auto pb-4 max-h-[calc(100vh-250px)] rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/60"
+          className="overflow-x-auto pb-4 max-h-[calc(100vh-250px)] focus:outline-none focus-visible:ring-1 focus-visible:ring-attack"
         >
           <div className="flex items-start gap-3 min-w-max pr-2">
             {filteredColumns.map((col) => (
@@ -539,6 +604,9 @@ export function MatrixPage() {
                 maxUsage={maxUsage}
                 bookmarkedIds={bookmarkedIds}
                 coveredIds={coveredIds}
+                playbookIds={playbookIds}
+                playbookParentIds={playbookParentIds}
+                autoExpandPlaybooks={onlyPlaybooks}
                 onOpenTechnique={openTechnique}
               />
             ))}

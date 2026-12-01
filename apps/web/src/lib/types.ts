@@ -645,9 +645,17 @@ export interface PlaybookCaseLink {
   step_title: string
 }
 
+export interface RelatedPlaybookSummary {
+  attack_id: string
+  technique_name: string
+  summary_vi: string
+  review_status: 'draft' | 'reviewed'
+}
+
 export interface PlaybookResponse {
   playbook: TechniquePlaybook | null
   case_links: PlaybookCaseLink[]
+  related_playbooks?: RelatedPlaybookSummary[]
 }
 
 

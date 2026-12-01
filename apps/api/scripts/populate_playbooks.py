@@ -953,6 +953,456 @@ PLAYBOOKS = [
                 {"control": "Hạn chế nhóm `Remote Desktop Users` & tắt RDP trên máy trạm không cần thiết", "mitre_id": "M1026", "config_vi": "Tắt RDP (`fDenyTSConnections = 1`) trên máy trạm văn phòng thông thường; kiểm soát chặt thành viên nhóm Remote Desktop Users.", "applies_to": "Thu hẹp bề mặt di chuyển ngang giữa máy nhân viên", "side_effect_vi": "Hỗ trợ kỹ thuật sử dụng công cụ Remote Assistance/Quick Assist riêng thay cho RDP trực tiếp."}
             ]
         }
+    },
+    {
+        "attack_id": "T1059.004",
+        "technique_name": "Unix Shell",
+        "summary_vi": "Kẻ tấn công dùng `bash`, `sh`, `zsh` hoặc `dash` trên máy chủ Linux/macOS để tải payload trực tiếp vào pipeline (`curl | sh`), mở reverse shell hoặc chạy lệnh leo thang đặc quyền.",
+        "review_status": "draft",
+        "behavior": {
+            "variants": [
+                {
+                    "name": "Tải và chạy thẳng qua pipe (`curl` / `wget` pipe vào `sh`/`bash`)",
+                    "how_vi": "Gọi `curl` hoặc `wget` tải script từ máy chủ bên ngoài rồi đẩy thẳng sang `sh` hoặc `bash` qua pipe mà không cần lưu tệp xuống ổ đĩa.",
+                    "prerequisites_vi": "Máy chủ Linux có quyền gọi lệnh shell và kết nối ra Internet.",
+                    "platforms": ["Linux", "macOS"]
+                },
+                {
+                    "name": "Reverse Shell tương tác qua `/dev/tcp`, `nc` hoặc Python",
+                    "how_vi": "Khởi tạo phiên shell tương tác (`bash -i`) chuyển hướng stdin/stdout về IP điều khiển của kẻ tấn công thông qua socket TCP.",
+                    "prerequisites_vi": "Tường lửa chiều ra (egress) chưa chặn cổng lạ.",
+                    "platforms": ["Linux", "macOS"]
+                }
+            ]
+        },
+        "artifacts": {
+            "items": [
+                {"variant": "Webshell / RCE", "kind": "process", "detail_vi": "Tiến trình dịch vụ web (`nginx`, `apache2`, `www-data`, `java`, `node`, `php-fpm`) sinh ra tiến trình con `/bin/sh` hoặc `/bin/bash`."},
+                {"variant": "Pipe thực thi", "kind": "process", "detail_vi": "CommandLine trong `auditd` (`EXECVE`) chứa `curl` / `wget` kèm `| sh` hoặc `| bash`, hoặc chuỗi `base64 -d | bash`."},
+                {"variant": "Reverse Shell", "kind": "network", "detail_vi": "Tiến trình `bash`, `sh`, `nc`, `python3` mở kết nối TCP chiều ra tới IP công cộng không thuộc danh sách cập nhật gói hệ thống."},
+                {"variant": "Lưu lịch sử", "kind": "file", "detail_vi": "Thao tác xoá hoặc vô hiệu hoá `~/.bash_history` (`unset HISTFILE`, `ln -sf /dev/null ~/.bash_history`)."}
+            ],
+            "baseline": [
+                {"context_vi": "Tiến trình cha sinh ra `/bin/sh` hoặc `/bin/bash`", "normal_vi": "`sshd` (admin đăng nhập SSH), `cron` (tác vụ định kỳ đã khai báo), hoặc `systemd` khi khởi chạy dịch vụ.", "anomalous_vi": "`nginx`, `apache2`, `tomcat`, `java`, `postgres`, `redis-server` đột ngột sinh shell tương tác hoặc chạy `curl`/`wget`/`whoami`/`id`."},
+                {"context_vi": "Đường dẫn thực thi nhị phân trên Linux", "normal_vi": "Chạy từ `/usr/bin`, `/bin`, `/usr/sbin` hoặc thư mục ứng dụng đã triển khai cố định.", "anomalous_vi": "Tải file vào `/tmp`, `/dev/shm`, `/var/tmp`, cấp `chmod +x` rồi thực thi trực tiếp."}
+            ]
+        },
+        "telemetry": {
+            "collect": [
+                {"source": "Linux auditd", "event": "SYSCALL execve + PROCTITLE", "fields": ["exe", "comm", "ppid", "uid", "auid", "proctitle"], "enable_vi": "Thêm rule `-a always,exit -F arch=b64 -S execve -k exec_log` trong `/etc/audit/rules.d/`", "volume": "medium", "why_vi": "Ghi lại toàn bộ lệnh thực thi và quan hệ cha–con trên Linux kể cả khi không lưu `.bash_history`."},
+                {"source": "eBPF (Tetragon / Tracee / Falco)", "event": "process_exec & process_connect", "fields": ["process.binary", "process.arguments", "parent.binary", "k8s.pod_name"], "enable_vi": "Triển khai TracingPolicy cho Container/Linux Server", "volume": "low", "why_vi": "Gắn thẳng ngữ cảnh Container/Pod và bắt chính xác kết nối mạng chiều ra từ shell với chi phí CPU thấp."},
+                {"source": "Linux Auth Log", "event": "/var/log/auth.log (sshd / sudo)", "fields": ["user", "src_ip", "command"], "enable_vi": "Bật mặc định qua rsyslog/journald và đẩy về SIEM", "volume": "low", "why_vi": "Xác định phiên shell bắt nguồn từ đăng nhập SSH hợp lệ hay từ lỗ hổng ứng dụng."}
+            ],
+            "skip": [
+                {"source": "Thu thập tệp `.bash_history` định kỳ làm nguồn chính", "reason_vi": "Kẻ tấn công dễ dàng xoá, đặt `HISTSIZE=0` hoặc không chạy bash tương tác; phải dựa vào `auditd execve` hoặc eBPF cấp nhân."}
+            ]
+        },
+        "detection": {
+            "logic": [
+                {"name": "Dịch vụ Web/Database sinh Unix Shell", "logic_vi": "Cảnh báo khi `parent.binary` là `nginx`, `httpd`, `apache2`, `php-fpm`, `java`, `node`, `mysqld`, `postgres` sinh tiến trình con `sh`, `bash`, `dash`, `zsh`.", "fp_vi": "Thấp: vài script healthcheck hoặc plugin cũ của ứng dụng gọi shell.", "tuning_vi": "Loại trừ chính xác chuỗi lệnh healthcheck cố định thay vì loại trừ cả tiến trình cha."},
+                {"name": "Tải payload và chạy qua pipe hoặc Reverse Shell", "logic_vi": "Bắt `proctitle` chứa `/dev/tcp/`, `bash -i`, `base64 -d`, hoặc chuỗi `curl`/`wget` thực thi từ `/tmp`, `/dev/shm`.", "fp_vi": "Thấp (trừ một số script cài đặt công cụ CI/CD).", "tuning_vi": "Tách riêng rule nghiêm ngặt hơn cho máy chủ Production không được phép tải script từ Internet."}
+            ]
+        },
+        "mitigation": {
+            "items": [
+                {"control": "Mount `/tmp` và `/dev/shm` với cờ `noexec,nosuid,nodev`", "mitre_id": "M1038", "config_vi": "Cấu hình trong `/etc/fstab` gắn cờ `noexec,nosuid,nodev` cho `/tmp`, `/var/tmp`, `/dev/shm`.", "applies_to": "Ngăn trực tiếp việc thả binary vào thư mục tạm rồi chạy", "side_effect_vi": "Một số trình cài đặt phần mềm tạm giải nén file thực thi vào `/tmp` sẽ cần chỉ định `TMPDIR` riêng lúc nâng cấp."},
+                {"control": "Chặn kết nối chiều ra (Egress Firewall) trên máy chủ Production", "mitre_id": "M1030", "config_vi": "Chỉ cho phép máy chủ ứng dụng kết nối ra ngoài tới repository gói tin nội bộ/Proxy duyệt sẵn; chặn mọi TCP ra Internet trực tiếp.", "applies_to": "Vô hiệu hoá cả `curl | sh` lẫn Reverse Shell", "side_effect_vi": "Cần khai báo rõ các API đối tác/webhook hợp lệ vào danh sách cho phép."},
+                {"control": "Container tối giản (Distroless / Read-only RootFS)", "mitre_id": "M1042", "config_vi": "Dùng image không cài sẵn `/bin/sh`, `curl`, `wget` và bật `readOnlyRootFilesystem: true` trên Kubernetes.", "applies_to": "Dù ứng dụng có lỗ hổng RCE, kẻ tấn công cũng không có shell để thao tác", "side_effect_vi": "Đội vận hành không thể `kubectl exec` vào container debug trực tiếp (phải dùng ephemeral debug container)."}
+            ]
+        }
+    },
+    {
+        "attack_id": "T1055",
+        "technique_name": "Process Injection",
+        "summary_vi": "Tiêm mã độc hoặc DLL vào không gian bộ nhớ của một tiến trình hợp pháp đang chạy (như `explorer.exe`, `svchost.exe`) để ẩn mình và mượn quyền/kết nối mạng của tiến trình đó.",
+        "review_status": "draft",
+        "behavior": {
+            "variants": [
+                {
+                    "name": "Tạo luồng từ xa (`CreateRemoteThread`) / Tiêm DLL cổ điển",
+                    "how_vi": "Mở handle tiến trình đích (`OpenProcess`), cấp phát bộ nhớ (`VirtualAllocEx`), ghi payload (`WriteProcessMemory`) và kích hoạt thực thi bằng `CreateRemoteThread`.",
+                    "prerequisites_vi": "Quyền truy cập vào tiến trình đích (cùng mức Integrity Level hoặc quyền Admin).",
+                    "platforms": ["Windows", "Linux"]
+                },
+                {
+                    "name": "Process Hollowing / Early Bird APC Injection",
+                    "how_vi": "Khởi chạy một tiến trình hợp pháp ở trạng thái tạm dừng (`CREATE_SUSPENDED`), thay thế mã trong bộ nhớ bằng payload rồi đánh thức tiến trình chạy tiếp.",
+                    "prerequisites_vi": "Quyền tạo tiến trình người dùng.",
+                    "platforms": ["Windows"]
+                }
+            ]
+        },
+        "artifacts": {
+            "items": [
+                {"variant": "CreateRemoteThread", "kind": "process", "detail_vi": "Sysmon EID 8 (`CreateRemoteThread`) ghi nhận một tiến trình lạ (`SourceImage`) tạo luồng thực thi bên trong `explorer.exe`, `svchost.exe`, `notepad.exe` hoặc trình duyệt."},
+                {"variant": "Mở handle ghi bộ nhớ", "kind": "process", "detail_vi": "Sysmon EID 10 (`ProcessAccess`) với `GrantedAccess` có quyền `PROCESS_VM_WRITE` / `PROCESS_CREATE_THREAD` (`0x1F0FFF`, `0x1FFFFF`)."},
+                {"variant": "Process Hollowing", "kind": "memory", "detail_vi": "Vùng nhớ mang quyền thực thi (`RWX` / `RX`) nhưng không ánh xạ tới tệp tin nào trên đĩa (unbacked memory) trong tiến trình hợp lệ."},
+                {"variant": "Hệ quả sau tiêm mã", "kind": "network", "detail_vi": "Tiến trình không bao giờ dùng mạng như `notepad.exe`, `calc.exe`, `werfault.exe` bỗng nhiên mở kết nối HTTP/HTTPS ra ngoài."}
+            ],
+            "baseline": [
+                {"context_vi": "Sự kiện Sysmon EID 8 (CreateRemoteThread)", "normal_vi": "`csrss.exe` tạo thread hệ thống, trình gỡ lỗi (Visual Studio/WinDbg), hoặc một số tác nhân EDR/AV đã ký số.", "anomalous_vi": "Tiến trình từ `AppData`/`Temp`/PowerShell tạo remote thread vào `explorer.exe`, `svchost.exe`, `lsass.exe`, `notepad.exe`."},
+                {"context_vi": "Hành vi mạng của tiến trình hợp lệ", "normal_vi": "`notepad.exe`, `mspaint.exe`, `dllhost.exe` không tự mở phiên C2 ra Internet.", "anomalous_vi": "Các tiến trình hệ thống/văn phòng đơn giản tạo kết nối mạng định kỳ (beaconing)."}
+            ]
+        },
+        "telemetry": {
+            "collect": [
+                {"source": "Sysmon", "event": "EID 8 (CreateRemoteThread)", "fields": ["SourceImage", "TargetImage", "StartModule", "StartFunction"], "enable_vi": "Bật mặc định trong cấu hình Sysmon chuẩn (loại trừ `csrss.exe`)", "volume": "low", "why_vi": "Tỷ lệ tín hiệu trên nhiễu cực cao; `StartModule` rỗng là dấu hiệu cực mạnh của shellcode tiêm trực tiếp."},
+                {"source": "Sysmon", "event": "EID 3 (Network Connection)", "fields": ["Image", "DestinationIp", "DestinationPort"], "enable_vi": "Bật lọc theo tiến trình bất thường hoặc toàn bộ outbound trên máy chủ", "volume": "medium", "why_vi": "Bắt hậu quả của Process Hollowing khi tiến trình mồi (`notepad.exe`, `svchost.exe`) bắt đầu gọi ra C2."},
+                {"source": "Windows ETW / EDR", "event": "Microsoft-Windows-Threat-Intelligence (ETW-TI)", "fields": ["CallingProcess", "TargetProcess", "AllocationProtect"], "enable_vi": "Tích hợp sẵn trên các EDR hiện đại (Defender for Endpoint, CrowdStrike, SentinelOne)", "volume": "low", "why_vi": "Bắt được cả các kỹ thuật tiêm không dùng `CreateRemoteThread` như APC Injection hay Thread Hijacking."}
+            ],
+            "skip": [
+                {"source": "Dump toàn bộ RAM định kỳ trên mọi máy trạm", "reason_vi": "Bất khả thi về hiệu năng và dung lượng; hãy kích hoạt quét bộ nhớ (như Pe-sieve/EDR memory scan) có mục tiêu khi có tín hiệu EID 8 hoặc mạng bất thường."}
+            ]
+        },
+        "detection": {
+            "logic": [
+                {"name": "CreateRemoteThread với `StartModule` rỗng hoặc từ tiến trình lạ", "logic_vi": "Bắt Sysmon EID 8 khi `StartModule` rỗng (chạy shellcode không gắn DLL) hoặc `SourceImage` nằm trong `Users`/`Temp`/`ProgramData` nhắm vào tiến trình hệ thống.", "fp_vi": "Thấp (chủ yếu từ một vài công cụ quay màn hình/overlay game/debugger).", "tuning_vi": "Loại trừ các phần mềm dev/overlay đã ký số chuẩn."},
+                {"name": "Tiến trình hệ thống không có chức năng mạng mở kết nối ra ngoài", "logic_vi": "Bắt Sysmon EID 3 từ `notepad.exe`, `calc.exe`, `mspaint.exe`, `regsvr32.exe`, `rundll32.exe` tới IP công cộng.", "fp_vi": "Cực thấp.", "tuning_vi": "Cảnh báo mức High vì đây là dấu hiệu kinh điển của mã độc tiêm vào tiến trình vỏ."}
+            ]
+        },
+        "mitigation": {
+            "items": [
+                {"control": "Bật Exploit Protection (ACG / CIG) & ASR", "mitre_id": "M1040", "config_vi": "Bật Arbitrary Code Guard / Code Integrity Guard cho trình duyệt và ứng dụng nhạy cảm; bật ASR chặn tiêm mã từ Office.", "applies_to": "Ngăn cấp phát vùng nhớ thực thi mới hoặc nạp DLL không ký số vào tiến trình bảo vệ", "side_effect_vi": "Một số plugin/add-in cũ không ký số sẽ không nạp được vào tiến trình đích."},
+                {"control": "Chạy tiến trình trọng yếu ở chế độ Protected Process (PPL)", "mitre_id": "M1025", "config_vi": "Bật `RunAsPPL` cho LSASS và Tamper Protection cho tiến trình EDR.", "applies_to": "Ngăn tiến trình khác mở handle ghi bộ nhớ vào dịch vụ bảo vệ", "side_effect_vi": "Kiểm tra tương thích với các plugin xác thực bên thứ ba."},
+                {"control": "Giảm quyền Local Admin & WDAC", "mitre_id": "M1026", "config_vi": "Chặn thực thi binary không ký số từ vùng người dùng và không cấp quyền `SeDebugPrivilege` cho tài khoản thường.", "applies_to": "Thu hẹp khả năng tiến trình nguồn được phép chạy và tiêm vào tiến trình cấp cao hơn", "side_effect_vi": "Cần quy trình phê duyệt ứng dụng cài đặt."}
+            ]
+        }
+    },
+    {
+        "attack_id": "T1078",
+        "technique_name": "Valid Accounts",
+        "summary_vi": "Kẻ tấn công dùng chính tài khoản hợp lệ đã đánh cắp, mua từ chợ đen hoặc tài khoản mặc định để đăng nhập vào VPN, Cloud, Active Directory mà không cần khai thác lỗ hổng.",
+        "review_status": "draft",
+        "behavior": {
+            "variants": [
+                {
+                    "name": "Đăng nhập VPN / Cloud (M365, AWS, Azure) bằng mật khẩu rò rỉ",
+                    "how_vi": "Dùng danh sách mật khẩu thu thập từ phishing/infostealer để đăng nhập vào cổng VPN hoặc tài khoản đám mây chưa bật MFA.",
+                    "prerequisites_vi": "Tài khoản chưa bật MFA chống phishing hoặc dùng lại mật khẩu.",
+                    "platforms": ["Windows", "Linux", "SaaS", "IaaS"]
+                },
+                {
+                    "name": "Lạm dụng tài khoản dịch vụ (Service Account) hoặc tài khoản cũ chưa thu hồi",
+                    "how_vi": "Dùng tài khoản nhân viên đã nghỉ việc hoặc tài khoản dịch vụ có mật khẩu yếu/không đổi để đăng nhập tương tác vào máy chủ nội bộ.",
+                    "prerequisites_vi": "Tài khoản chưa bị vô hiệu hoá hoặc chưa giới hạn máy được phép đăng nhập.",
+                    "platforms": ["Windows", "Linux"]
+                }
+            ]
+        },
+        "artifacts": {
+            "items": [
+                {"variant": "Đăng nhập Cloud/VPN", "kind": "log", "detail_vi": "Nhật ký Entra ID / Okta / VPN ghi nhận đăng nhập thành công từ quốc gia lạ, ASN hosting/VPS (DigitalOcean, Vultr, Tor), hoặc di chuyển địa lý bất khả thi (Impossible Travel)."},
+                {"variant": "Đăng nhập nội bộ", "kind": "log", "detail_vi": "Security EID 4624 (`LogonType = 2, 10, 3`) của tài khoản dịch vụ trên máy trạm người dùng hoặc ngoài khung giờ hoạt động."},
+                {"variant": "Tài khoản mặc định/cũ", "kind": "log", "detail_vi": "Tài khoản không hoạt động > 60 ngày bỗng nhiên phát sinh phiên đăng nhập thành công."}
+            ],
+            "baseline": [
+                {"context_vi": "Vị trí & Thiết bị đăng nhập Cloud/VPN", "normal_vi": "Đăng nhập từ IP văn phòng hoặc nhà mạng ISP dân dụng quen thuộc của nhân viên trên thiết bị đã quản lý (Intune/MDM).", "anomalous_vi": "Đăng nhập từ IP máy chủ VPS/VPN công cộng, trình duyệt/OS hoàn toàn mới, hoặc cách vị trí cũ hàng nghìn km chỉ sau 10 phút."},
+                {"context_vi": "Hành vi của Service Account", "normal_vi": "Chỉ đăng nhập dạng `LogonType = 5` (Service) hoặc `3` (Network) giữa các máy chủ ứng dụng cố định.", "anomalous_vi": "Service Account đăng nhập tương tác qua RDP (`LogonType = 10`) hoặc truy cập vào nhiều máy trạm khác nhau."}
+            ]
+        },
+        "telemetry": {
+            "collect": [
+                {"source": "Identity Provider (Entra ID / Okta) & VPN", "event": "Sign-in Logs / VPN Auth", "fields": ["UserPrincipalName", "IPAddress", "Location", "DeviceDetail", "UserAgent", "MFAStatus"], "enable_vi": "Đẩy Sign-in & Audit Logs về SIEM theo thời gian thực", "volume": "medium", "why_vi": "Nguồn sống còn để phát hiện tài khoản bị chiếm quyền trước khi kẻ tấn công kịp vào sâu mạng nội bộ."},
+                {"source": "Windows Security (Domain Controller)", "event": "EID 4624, 4625, 4768, 4769", "fields": ["TargetUserName", "LogonType", "IpAddress", "Status"], "enable_vi": "Bật mặc định trên Domain Controller", "volume": "high", "why_vi": "Theo dõi tập trung toàn bộ yêu cầu cấp vé Kerberos và đăng nhập bất thường trong miền AD."},
+                {"source": "Linux / Cloud", "event": "sshd auth.log / AWS CloudTrail ConsoleLogin", "fields": ["user", "sourceIPAddress", "userAgent"], "enable_vi": "Bật CloudTrail đa vùng & chuyển tiếp auth.log", "volume": "low", "why_vi": "Bắt đăng nhập trái phép vào console đám mây và máy chủ Linux."}
+            ],
+            "skip": [
+                {"source": "Cảnh báo từng lần gõ sai mật khẩu đơn lẻ (4625) không gom nhóm", "reason_vi": "Người dùng gõ nhầm mật khẩu hàng ngày; cần gom theo ngưỡng thất bại đột biến (password spray) kết hợp đăng nhập thành công ngay sau đó."}
+            ]
+        },
+        "detection": {
+            "logic": [
+                {"name": "Đăng nhập thành công sau chuỗi Password Spray hoặc từ IP Hosting/VPS", "logic_vi": "Cảnh báo khi có đăng nhập thành công từ IP thuộc dải datacenter/VPN ẩn danh, hoặc từ tài khoản vừa có nhiều lần thất bại trước đó.", "fp_vi": "Thấp–trung bình: nhân viên dùng VPN cá nhân khi đi công tác.", "tuning_vi": "Kết hợp kiểm tra trạng thái thiết bị (Managed/Compliant Device) và gửi xác nhận nhanh cho người dùng."},
+                {"name": "Tài khoản dịch vụ (Service Account) đăng nhập tương tác RDP/Console", "logic_vi": "Bắt EID 4624 `LogonType = 2` hoặc `10` với `TargetUserName` thuộc danh sách Service Account (`svc_*`).", "fp_vi": "Cực thấp.", "tuning_vi": "Duy trì danh sách chuẩn hóa đặt tên `svc_` hoặc nhóm AD riêng cho Service Account."}
+            ]
+        },
+        "mitigation": {
+            "items": [
+                {"control": "Bắt buộc MFA chống Phishing (FIDO2 / Passkey / Conditional Access)", "mitre_id": "M1032", "config_vi": "Áp dụng MFA cho 100% tài khoản VPN, Email, Cloud và chỉ cho phép đăng nhập tài nguyên nhạy cảm từ thiết bị được quản lý.", "applies_to": "Vô hiệu hoá mật khẩu bị lộ từ các vụ rò rỉ dữ liệu", "side_effect_vi": "Cần cấp khoá cứng/ứng dụng xác thực cho nhân viên và quy trình hỗ trợ khi mất điện thoại."},
+                {"control": "Giới hạn `Deny logon locally / through RDP` cho Service Account", "mitre_id": "M1026", "config_vi": "Dùng GPO chặn đăng nhập tương tác cho nhóm Service Account và chuyển sang gMSA (Group Managed Service Accounts).", "applies_to": "Ngăn lạm dụng tài khoản dịch vụ để điều khiển trực tiếp máy chủ", "side_effect_vi": "Admin không thể dùng tài khoản dịch vụ để RDP vào test tay mà phải dùng tài khoản quản trị riêng."},
+                {"control": "Tự động vô hiệu hoá tài khoản không hoạt động & khi nghỉ việc", "mitre_id": "M1018", "config_vi": "Liên kết quy trình HR tự động khoá tài khoản ngay ngày nghỉ việc; cảnh báo và vô hiệu hoá tài khoản không đăng nhập quá 45–60 ngày.", "applies_to": "Xoá bỏ các tài khoản 'ma' kẻ tấn công hay tận dụng", "side_effect_vi": "Tài khoản nhân viên nghỉ thai sản/nghỉ dài ngày cần được gắn ngoại lệ tạm thời."}
+            ]
+        }
+    },
+    {
+        "attack_id": "T1105",
+        "technique_name": "Ingress Tool Transfer",
+        "summary_vi": "Kẻ tấn công tải thêm công cụ tấn công, mã độc giai đoạn 2 hoặc tiện ích dò quét từ máy chủ bên ngoài (hoặc từ máy đã chiếm sang máy khác) bằng `certutil`, `bitsadmin`, `curl`, `wget`, PowerShell hoặc SMB.",
+        "review_status": "draft",
+        "behavior": {
+            "variants": [
+                {
+                    "name": "Dùng tiện ích có sẵn của OS (LOLBins) để tải tệp từ URL",
+                    "how_vi": "Dùng `certutil.exe -urlcache -f`, `bitsadmin /transfer`, `curl.exe -o`, `wget`, hoặc PowerShell `Invoke-WebRequest` tải payload về `Temp`, `Users\\Public`, `/tmp`.",
+                    "prerequisites_vi": "Máy có kết nối HTTP/HTTPS ra máy chủ lưu công cụ.",
+                    "platforms": ["Windows", "Linux", "macOS"]
+                },
+                {
+                    "name": "Chuyển công cụ ngang hàng trong mạng nội bộ",
+                    "how_vi": "Chép tệp qua SMB (`ADMIN$`/`C$`), `scp`, hoặc dựng máy chủ HTTP tạm bằng Python trên một máy đã kiểm soát để các máy khác trong mạng tải về.",
+                    "prerequisites_vi": "Có ít nhất 1 máy trong mạng làm bàn đạp.",
+                    "platforms": ["Windows", "Linux", "macOS"]
+                }
+            ]
+        },
+        "artifacts": {
+            "items": [
+                {"variant": "LOLBin Download", "kind": "process", "detail_vi": "CommandLine của `certutil.exe` chứa `-urlcache`/`-split`, `bitsadmin` chứa `/transfer`, hoặc `curl.exe` tải file trực tiếp vào `C:\\Users\\Public\\`, `%TEMP%`, `/tmp`."},
+                {"variant": "Ghi file tải về", "kind": "file", "detail_vi": "Tệp `.exe`, `.dll`, `.ps1`, `.zip`, `.elf` mới được tạo bởi tiến trình dòng lệnh (`certutil`, `curl`, `powershell`) kèm `Zone.Identifier`."},
+                {"variant": "Mạng tải về", "kind": "network", "detail_vi": "Web Proxy / Zeek HTTP log ghi nhận User-Agent `CertUtil URL Agent`, `Microsoft BITS`, `curl/`, `PowerShell/` tải tệp nhị phân (header `MZ` hoặc `ELF`) từ IP trần hoặc domain mới."}
+            ],
+            "baseline": [
+                {"context_vi": "Tiến trình tải tệp thực thi từ Internet", "normal_vi": "Trình duyệt (Chrome/Edge) hoặc công cụ cập nhật chuẩn tải bộ cài có chữ ký số từ domain chính thức.", "anomalous_vi": "`certutil.exe`, `bitsadmin.exe`, `powershell.exe`, `curl.exe` tải tệp từ địa chỉ IP trần (`http://1.2.3.4/...`) hoặc GitHub raw/Pastebin về thư mục `Public`/`Temp`."},
+                {"context_vi": "Dùng `certutil.exe`", "normal_vi": "Quản trị PKI kiểm tra chứng chỉ số nội bộ.", "anomalous_vi": "`certutil.exe` chạy với cờ `-urlcache` hoặc `-decode` (hầu như chỉ dùng bởi kẻ tấn công)."}
+            ]
+        },
+        "telemetry": {
+            "collect": [
+                {"source": "Sysmon / WinSec", "event": "Sysmon EID 1 / Security 4688", "fields": ["Image", "CommandLine", "ParentImage", "User"], "enable_vi": "Bật Process Creation + CommandLine", "volume": "medium", "why_vi": "Bắt trực tiếp lệnh tải bằng `certutil`, `bitsadmin`, `curl`, `Invoke-WebRequest`."},
+                {"source": "Web Proxy / Zeek NSM", "event": "HTTP / SSL Proxy Logs", "fields": ["src_ip", "dest_host", "uri", "user_agent", "mime_type", "bytes_in"], "enable_vi": "Đẩy log Proxy/Zeek về SIEM", "volume": "high", "why_vi": "Phát hiện tải tệp nhị phân (`application/x-dosexec`) từ IP trần hoặc User-Agent bất thường ngay cả khi endpoint không cài Sysmon."},
+                {"source": "Sysmon", "event": "EID 11 (FileCreate)", "fields": ["Image", "TargetFilename"], "enable_vi": "Giám sát tạo `.exe`/`.dll`/`.ps1` trong `Users\\Public` và `ProgramData`", "volume": "low", "why_vi": "Bắt thời điểm công cụ vừa đáp xuống ổ đĩa."}
+            ],
+            "skip": [
+                {"source": "Lưu toàn bộ gói tin PCAP cho mọi lưu lượng HTTPS tải về", "reason_vi": "Cực kỳ tốn lưu trữ; metadata HTTP/TLS từ Proxy/Zeek kết hợp Process Creation trên endpoint đủ chính xác và nhẹ hơn nhiều."}
+            ]
+        },
+        "detection": {
+            "logic": [
+                {"name": "Lạm dụng Certutil / Bitsadmin tải tệp từ mạng", "logic_vi": "Bắt `CommandLine` chứa `certutil` + (`-urlcache` / `urlcache` / `-verifyctl`) kèm `http`, hoặc `bitsadmin` + `/transfer` + `http`.", "fp_vi": "Gần như bằng 0.", "tuning_vi": "Cảnh báo mức High ngay lập tức."},
+                {"name": "Tải tệp thực thi qua dòng lệnh từ IP trần hoặc lưu vào Users\\Public", "logic_vi": "Bắt `curl`, `wget`, `Invoke-WebRequest`, `DownloadFile` có URL là địa chỉ IP trực tiếp hoặc đầu ra ghi vào `C:\\Users\\Public`, `\\Temp\\`, `/tmp/`.", "fp_vi": "Thấp (trừ một số máy chủ Dev/CI chạy script tự động).", "tuning_vi": "Loại trừ máy chủ Build/CI theo hostname hoặc tài khoản runner."}
+            ]
+        },
+        "mitigation": {
+            "items": [
+                {"control": "Chặn tải tệp thực thi từ IP trần & danh mục rủi ro ở Web Proxy", "mitre_id": "M1021", "config_vi": "Chặn truy cập HTTP/HTTPS tới IP không có tên miền, tên miền mới tạo (< 30 ngày) và chặn tải `.exe`/`.dll`/`.ps1` từ các trang lưu trữ tạm (Pastebin, transfer.sh).", "applies_to": "Cắt đứt phần lớn đường tải công cụ giai đoạn 2", "side_effect_vi": "Nhóm Dev/IT cần tải công cụ hợp lệ phải đi qua kho nội bộ hoặc yêu cầu mở ngoại lệ theo domain."},
+                {"control": "Chặn `certutil` / `bitsadmin` ra mạng bằng Host Firewall", "mitre_id": "M1037", "config_vi": "Tạo rule Windows Firewall chặn Outbound của `bitsadmin.exe` và `certutil.exe` ra ngoài Internet (nếu không dùng CRL công cộng qua CLI).", "applies_to": "Vô hiệu hoá mẹo tải file bằng LOLBins", "side_effect_vi": "Kiểm tra trước các tác vụ kiểm tra chứng chỉ số tự động trên máy chủ PKI."},
+                {"control": "Kiểm soát thực thi ứng dụng (WDAC / AppLocker)", "mitre_id": "M1038", "config_vi": "Dù công cụ được tải xuống đĩa, không cho phép chạy tệp chưa ký số nằm trong `Users\\Public`, `Temp`, `Downloads`.", "applies_to": "Chặn toàn bộ công cụ ngoại lai kể cả khi vượt qua được Proxy", "side_effect_vi": "Cần khai báo ngoại lệ cho phần mềm nội bộ hợp lệ."}
+            ]
+        }
+    },
+    {
+        "attack_id": "T1190",
+        "technique_name": "Exploit Public-Facing Application",
+        "summary_vi": "Kẻ tấn công khai thác lỗ hổng phần mềm trên ứng dụng lộ ra Internet (Web server, VPN, Exchange, API, thiết bị mạng biên) để thực thi mã từ xa (RCE) và đặt chân vào mạng nội bộ.",
+        "review_status": "draft",
+        "behavior": {
+            "variants": [
+                {
+                    "name": "Khai thác lỗ hổng Web/API để thả Webshell hoặc chạy lệnh RCE",
+                    "how_vi": "Gửi yêu cầu HTTP độc hại (SQLi, Deserialization, Path Traversal, SSRF/RCE như Log4Shell, ProxyShell) khiến tiến trình web thực thi lệnh hệ thống hoặc ghi tệp webshell `.aspx`/`.php`/`.jsp`.",
+                    "prerequisites_vi": "Ứng dụng công khai tồn tại lỗ hổng chưa vá hoặc cấu hình hở.",
+                    "platforms": ["Windows", "Linux", "Containers"]
+                },
+                {
+                    "name": "Khai thác thiết bị biên (VPN Gateway / Firewall / Load Balancer)",
+                    "how_vi": "Khai thác lỗ hổng xác thực hoặc command injection trên thiết bị biên (Ivanti, Fortinet, Citrix, Cisco) để chiếm quyền quản trị thiết bị và đi thẳng vào mạng nội bộ.",
+                    "prerequisites_vi": "Thiết bị biên chưa cập nhật bản vá bảo mật khẩn cấp.",
+                    "platforms": ["Network", "Linux"]
+                }
+            ]
+        },
+        "artifacts": {
+            "items": [
+                {"variant": "RCE từ Web Server", "kind": "process", "detail_vi": "Tiến trình web (`w3wp.exe`, `httpd`, `nginx`, `java`, `tomcat`, `node`, `php-fpm`) sinh ra tiến trình con `cmd.exe`, `powershell.exe`, `/bin/sh`, `whoami`, `curl`."},
+                {"variant": "Thả Webshell", "kind": "file", "detail_vi": "Tệp mới mang đuôi `.aspx`, `.php`, `.jsp` được ghi vào thư mục webroot (`inetpub\\wwwroot`, `/var/www/html`) bởi chính tiến trình web ngoài thời điểm triển khai code."},
+                {"variant": "Tấn công HTTP", "kind": "log", "detail_vi": "WAF / Web Access Log ghi nhận chuỗi thăm dò bất thường (HTTP 500 liên tiếp, `../`, `${jndi:`, POST vào trang quản trị lạ, User-Agent của công cụ quét)."}
+            ],
+            "baseline": [
+                {"context_vi": "Tiến trình con của dịch vụ Web (`w3wp.exe`, `nginx`, `java`)", "normal_vi": "Chỉ xử lý HTTP request trong bộ nhớ và gọi DB/API nội bộ; gần như KHÔNG BAO GIỜ gọi `whoami`, `ipconfig`, `net user`, `cmd.exe`, `/bin/sh`.", "anomalous_vi": "Bất kỳ tiến trình shell hoặc lệnh dò tìm hệ thống nào có cha là Web Server đều là tín hiệu RCE mức Critical."},
+                {"context_vi": "Ghi file trong thư mục Webroot", "normal_vi": "Chỉ xảy ra trong khung giờ CI/CD deploy bởi tài khoản/tiến trình triển khai chính thức.", "anomalous_vi": "Tiến trình web (`w3wp.exe` / `www-data`) tự ghi tệp mã nguồn (`.aspx`/`.php`/`.jsp`) vào thư mục webroot."}
+            ]
+        },
+        "telemetry": {
+            "collect": [
+                {"source": "Sysmon / Linux auditd / eBPF", "event": "Process Creation (Sysmon 1 / auditd execve)", "fields": ["ParentImage/ppid", "Image/exe", "CommandLine/proctitle", "User"], "enable_vi": "Bắt buộc cài cảm biến tiến trình trên mọi máy chủ DMZ/Web", "volume": "medium", "why_vi": "Kể cả khi lỗ hổng là zero-day vượt qua WAF, bước chạy lệnh từ tiến trình web sẽ lập tức bị bắt."},
+                {"source": "WAF & Web Access Logs", "event": "HTTP Request & WAF Alert Logs", "fields": ["src_ip", "method", "uri", "status_code", "user_agent", "waf_rule"], "enable_vi": "Đẩy log WAF/Nginx/IIS về SIEM", "volume": "high", "why_vi": "Giúp truy ngược đúng endpoint bị khai thác và IP tấn công để vá ngay."},
+                {"source": "File Integrity Monitoring (Sysmon 11 / auditd watch)", "event": "File Write trong Webroot", "fields": ["Image", "TargetFilename", "User"], "enable_vi": "Giám sát ghi file `.aspx`, `.php`, `.jsp`, `.ashx` trong webroot", "volume": "low", "why_vi": "Phát hiện thả webshell ngay trong vài giây."}
+            ],
+            "skip": [
+                {"source": "Cảnh báo từng lượt quét cổng / bot quét 404 ngoài Internet", "reason_vi": "Mọi IP công khai đều bị quét hàng nghìn lần mỗi ngày; chỉ nên cảnh báo khi có tín hiệu khai thác thành công (HTTP 200 vào endpoint lạ, tạo file webroot hoặc sinh tiến trình con)."}
+            ]
+        },
+        "detection": {
+            "logic": [
+                {"name": "Web Server sinh tiến trình Shell / Discovery (Dấu hiệu RCE)", "logic_vi": "Bắt `ParentImage` là `w3wp.exe`, `httpd`, `nginx`, `tomcat`, `java`, `php-fpm`, `node` sinh ra `cmd.exe`, `powershell.exe`, `sh`, `bash`, `whoami`, `net.exe`, `curl`.", "fp_vi": "Cực thấp — luôn xử lý ưu tiên Critical.", "tuning_vi": "Nếu ứng dụng thật sự cần gọi tiện ích ngoài (như `ffmpeg`/`wkhtmltopdf`), chỉ whitelist đúng binary đó."},
+                {"name": "Ghi tệp kịch bản mới vào thư mục Webroot", "logic_vi": "Cảnh báo khi có tệp `.aspx`/`.php`/`.jsp` tạo mới trong thư mục web bởi tiến trình không phải công cụ CI/CD deploy.", "fp_vi": "Cực thấp.", "tuning_vi": "Loại trừ tài khoản/tiến trình deploy chính thức trong khung giờ release."}
+            ]
+        },
+        "mitigation": {
+            "items": [
+                {"control": "Quản lý lỗ hổng & Vá khẩn cấp tài sản lộ ra Internet", "mitre_id": "M1051", "config_vi": "Thiết lập SLA vá < 48–72 giờ cho các lỗ hổng CVE đang bị khai thác (CISA KEV) trên VPN, Firewall, Web Server công khai.", "applies_to": "Đóng cửa lỗ hổng trước khi kẻ tấn công quét tới", "side_effect_vi": "Đòi hỏi quy trình test nhanh và lịch bảo trì ngoài giờ cho dịch vụ biên."},
+                {"control": "Phân vùng DMZ nghiêm ngặt & Chặn chiều ra từ Web Server", "mitre_id": "M1030", "config_vi": "Cô lập máy chủ Web trong DMZ; chặn Web Server kết nối trực tiếp vào mạng quản trị/AD và hạn chế outbound Internet.", "applies_to": "Dù bị RCE cũng không thể tải thêm công cụ hoặc nhảy ngay vào mạng nội bộ", "side_effect_vi": "Phải khai báo tường minh từng luồng kết nối từ Web tới DB/API backend."},
+                {"control": "WAF & Chạy dịch vụ Web với quyền tối thiểu (không quyền ghi Webroot)", "mitre_id": "M1026", "config_vi": "Thu hồi quyền Write của tài khoản chạy web (`IIS_IUSRS`/`www-data`) trên thư mục chứa mã nguồn web.", "applies_to": "Ngăn thả Webshell ngay cả khi có lỗ hổng upload file", "side_effect_vi": "Thư mục upload ảnh/tài liệu của người dùng phải tách riêng và tắt quyền thực thi script."}
+            ]
+        }
+    },
+    {
+        "attack_id": "T1071.001",
+        "technique_name": "Web Protocols",
+        "summary_vi": "Mã độc ẩn kênh điều khiển từ xa (C2) bên trong lưu lượng HTTP/HTTPS thông thường để trà trộn vào hàng triệu truy cập web hàng ngày và vượt qua tường lửa.",
+        "review_status": "draft",
+        "behavior": {
+            "variants": [
+                {
+                    "name": "HTTPS Beaconing định kỳ tới máy chủ C2 riêng",
+                    "how_vi": "Payload gọi ra máy chủ kẻ tấn công theo chu kỳ đều đặn (kèm jitter ngẫu nhiên nhẹ) qua cổng 443 với chứng chỉ tự ký hoặc Let's Encrypt trên tên miền mới đăng ký.",
+                    "prerequisites_vi": "Máy trạm kết nối được cổng 80/443 ra ngoài (trực tiếp hoặc qua Proxy).",
+                    "platforms": ["Windows", "Linux", "macOS"]
+                },
+                {
+                    "name": "Lợi dụng dịch vụ đám mây/CDN hợp lệ làm trung gian C2",
+                    "how_vi": "Dùng API của dịch vụ hợp pháp (GitHub, Telegram, Discord, Slack, Google Drive, Azure Front Door) để nhận lệnh và gửi kết quả nhằm né danh sách chặn tên miền lạ.",
+                    "prerequisites_vi": "Proxy doanh nghiệp cho phép truy cập các dịch vụ đám mây phổ biến.",
+                    "platforms": ["Windows", "Linux", "macOS"]
+                }
+            ]
+        },
+        "artifacts": {
+            "items": [
+                {"variant": "HTTPS Beaconing", "kind": "network", "detail_vi": "Kết nối lặp đi lặp lại hàng trăm lần/ngày tới cùng một domain mới tạo (< 30 ngày) hoặc IP trần, với kích thước gói tin gửi–nhận gần như đồng nhất."},
+                {"variant": "TLS bất thường", "kind": "network", "detail_vi": "Dấu vân tay TLS (`JA3`/`JA4`) khớp với các framework C2 (Cobalt Strike, Sliver, Metasploit) hoặc chứng chỉ tự ký với trường Subject mặc định/trống."},
+                {"variant": "Tiến trình gọi ra", "kind": "process", "detail_vi": "Tiến trình không phải trình duyệt (`rundll32.exe`, `powershell.exe`, binary lạ ở `AppData`) liên tục mở kết nối 443 ra ngoài."}
+            ],
+            "baseline": [
+                {"context_vi": "Tiến trình mở kết nối HTTPS (cổng 443)", "normal_vi": "Trình duyệt (`chrome.exe`, `msedge.exe`), ứng dụng họp/chat chuẩn (`Teams`, `Zoom`, `OneDrive`), Windows Update.", "anomalous_vi": "`rundll32.exe`, `regsvr32.exe`, `notepad.exe`, `powershell.exe` hoặc file chưa ký số trong `AppData`/`Temp` liên tục gọi cổng 443."},
+                {"context_vi": "Mẫu lưu lượng tới 1 tên miền", "normal_vi": "Truy cập tập trung trong giờ làm việc khi người dùng thao tác; kích thước dữ liệu biến thiên lớn (tải ảnh, CSS, video).", "anomalous_vi": "Kết nối đều đặn 24/7 kể cả 3 giờ sáng khi người dùng đã tắt màn hình, gói tin nhỏ và lặp lại theo nhịp đều."}
+            ]
+        },
+        "telemetry": {
+            "collect": [
+                {"source": "Web Proxy / Firewall", "event": "HTTP/HTTPS Access Logs (có TLS Inspection)", "fields": ["src_ip", "dest_host", "uri", "user_agent", "bytes_out", "bytes_in", "category"], "enable_vi": "Đẩy log Proxy về SIEM kèm phân loại danh mục tên miền", "volume": "high", "why_vi": "Phát hiện truy cập tới tên miền chưa phân loại (Uncategorized), domain mới tạo và mẫu beacon lặp đều."},
+                {"source": "Zeek NSM", "event": "conn.log, ssl.log, http.log", "fields": ["id.orig_h", "id.resp_h", "server_name", "ja3", "duration", "orig_bytes"], "enable_vi": "Triển khai cảm biến Zeek tại cổng mạng ra Internet", "volume": "medium", "why_vi": "Phân tích tần suất beacon và dấu vân tay JA3/JA4 mà không cần giải mã toàn bộ nội dung TLS."},
+                {"source": "Sysmon", "event": "EID 3 (Network Connection) & EID 22 (DNS Query)", "fields": ["Image", "DestinationIp", "QueryName"], "enable_vi": "Gắn tiến trình nguồn với kết nối ra ngoài", "volume": "medium", "why_vi": "Phân biệt ngay lưu lượng HTTPS đến từ Chrome hợp lệ hay từ tiến trình lạ bị tiêm mã."}
+            ],
+            "skip": [
+                {"source": "Kiểm tra thủ công từng kết nối tới CDN lớn (Akamai, Cloudflare, Google) không có ngữ cảnh tiến trình", "reason_vi": "Chiếm > 60% lưu lượng Internet thông thường; cần kết hợp trường `Image` từ endpoint hoặc phân tích nhịp beacon dài hạn."}
+            ]
+        },
+        "detection": {
+            "logic": [
+                {"name": "Tiến trình bất thường kết nối HTTPS ra tên miền mới / IP trần", "logic_vi": "Tương quan Sysmon EID 3 + Proxy/Zeek: tiến trình không phải trình duyệt/app tin cậy kết nối cổng 80/443 tới IP trực tiếp hoặc domain chưa phân loại.", "fp_vi": "Thấp.", "tuning_vi": "Loại trừ các tác nhân cập nhật hợp pháp đã ký số theo `Image`."},
+                {"name": "Phát hiện nhịp Beaconing kéo dài ngoài giờ làm việc", "logic_vi": "Phân tích chuỗi thời gian trên Proxy/Zeek `conn.log`: tìm cặp `(src_ip, dest_host)` có > 50 kết nối cách đều nhau (độ lệch chuẩn khoảng cách nhỏ) duy trì suốt đêm.", "fp_vi": "Trung bình: các dịch vụ kiểm tra trạng thái/đồng bộ đám mây (NTP, telemetry phần mềm).", "tuning_vi": "Loại trừ top domain hợp lệ và tập trung vào domain có số máy truy cập thấp (1–3 máy trong toàn công ty)."}
+            ]
+        },
+        "mitigation": {
+            "items": [
+                {"control": "Chặn tên miền mới đăng ký (NRD) & tên miền chưa phân loại ở Proxy/DNS", "mitre_id": "M1021", "config_vi": "Cấu hình Web Proxy / DNS Filter chặn hoặc cô lập các tên miền mới tạo dưới 30 ngày và danh mục `Uncategorized`/`Dynamic DNS`.", "applies_to": "Chặn ngay phần lớn hạ tầng C2 mới dựng của kẻ tấn công", "side_effect_vi": "Đôi khi chặn nhầm website khởi nghiệp hoặc landing page sự kiện vừa ra mắt; cần quy trình mở ngoại lệ nhanh."},
+                {"control": "Ép mọi lưu lượng HTTP/HTTPS đi qua Web Proxy có xác thực", "mitre_id": "M1031", "config_vi": "Chặn trực tiếp cổng 80/443 từ máy trạm ra Internet tại Firewall biên, bắt buộc đi qua Proxy tập trung.", "applies_to": "Ngăn mã độc gọi thẳng ra IP C2 để né hệ thống giám sát Proxy", "side_effect_vi": "Các phần mềm không hỗ trợ Proxy hệ thống cần khai báo riêng."},
+                {"control": "Hạn chế các ứng dụng chat/lưu trữ cá nhân không dùng trong doanh nghiệp", "mitre_id": "M1021", "config_vi": "Chặn API Telegram, Discord, Pastebin trên máy chủ và máy trạm không có nhu cầu công việc.", "applies_to": "Ngăn lợi dụng dịch vụ đám mây hợp lệ làm kênh C2", "side_effect_vi": "Trao đổi với bộ phận kinh doanh/marketing nếu có nhóm dùng Telegram làm việc với khách hàng."}
+            ]
+        }
+    },
+    {
+        "attack_id": "T1027",
+        "technique_name": "Obfuscated Files or Information",
+        "summary_vi": "Mã hoá, đóng gói (packer), chia nhỏ hoặc làm rối chuỗi lệnh/tệp tin để che giấu từ khoá nhạy cảm, vượt qua bộ lọc chữ ký Antivirus và luật phát hiện dựa trên chuỗi tĩnh.",
+        "review_status": "draft",
+        "behavior": {
+            "variants": [
+                {
+                    "name": "Làm rối dòng lệnh (Command-Line Obfuscation)",
+                    "how_vi": "Chèn ký tự thoát (`^` trong CMD, `` ` `` trong PowerShell), nối chuỗi, đảo ngược ký tự hoặc mã hoá Base64/XOR để né luật tìm chuỗi cố định như `mimikatz` hay `DownloadString`.",
+                    "prerequisites_vi": "Có khả năng thực thi trình thông dịch dòng lệnh.",
+                    "platforms": ["Windows", "Linux", "macOS"]
+                },
+                {
+                    "name": "Đóng gói mã độc trong tệp lưu trữ mật khẩu hoặc tệp đa lớp",
+                    "how_vi": "Nén payload nhiều lớp (HTML Smuggling, file `.zip` đặt mật khẩu, binary đóng gói UPX/PyInstaller) để công cụ quét tĩnh không đọc được nội dung bên trong.",
+                    "prerequisites_vi": "Chuyển được tệp tới máy nạn nhân.",
+                    "platforms": ["Windows", "Linux", "macOS"]
+                }
+            ]
+        },
+        "artifacts": {
+            "items": [
+                {"variant": "Làm rối dòng lệnh", "kind": "process", "detail_vi": "CommandLine dài bất thường (> 500 ký tự), chứa mật độ cao ký tự `^`, `` ` ``, `;`, `+`, `[char]`, `-join` hoặc chuỗi Base64 dài."},
+                {"variant": "Giải mã lúc chạy", "kind": "log", "detail_vi": "PowerShell Script Block Logging (EID 4104) và AMSI tự động ghi lại nội dung **sau khi đã giải rối/giải mã** trong bộ nhớ."},
+                {"variant": "HTML Smuggling / Nén", "kind": "file", "detail_vi": "Trình duyệt tự sinh tệp `.iso`/`.zip`/`.lnk` từ trang `.html` cục bộ hoặc tệp nhị phân có entropy cao, không có chữ ký số."}
+            ],
+            "baseline": [
+                {"context_vi": "Độ dài & ký tự đặc biệt trên CommandLine", "normal_vi": "Lệnh quản trị chuẩn ngắn gọn, rõ ràng, ít ký tự thoát hoặc nối chuỗi.", "anomalous_vi": "Dòng lệnh có hàng chục dấu `^` (CMD), nhiều dấu backtick `` ` `` (PowerShell), hoặc khối Base64 dài không phải script quản trị đã ký số."},
+                {"context_vi": "Chạy script từ trình thông dịch", "normal_vi": "Chạy tệp `.ps1`/`.sh` rõ ràng trên đĩa.", "anomalous_vi": "Giải mã chuỗi trong bộ nhớ (`FromBase64String`, `base64 -d`) rồi chuyển thẳng sang thực thi."}
+            ]
+        },
+        "telemetry": {
+            "collect": [
+                {"source": "Microsoft-Windows-PowerShell/Operational", "event": "EID 4104 (Script Block Logging)", "fields": ["ScriptBlockText", "Path"], "enable_vi": "Bật GPO Script Block Logging", "volume": "medium", "why_vi": "Lớp giải mã tự nhiên mạnh nhất: dù lớp ngoài có làm rối nhiều tầng, tầng thực thi cuối cùng vẫn lộ nguyên hình trong EID 4104."},
+                {"source": "Sysmon / WinSec", "event": "Sysmon EID 1 / Security 4688", "fields": ["Image", "CommandLine", "ParentImage"], "enable_vi": "Bật Process Creation + CommandLine", "volume": "medium", "why_vi": "Phát hiện ngay dấu hiệu làm rối trên dòng lệnh (`^`, `-enc`, độ dài bất thường) và quan hệ cha–con (không bị ảnh hưởng bởi obfuscation)."},
+                {"source": "AMSI / EDR", "event": "Antimalware Scan Interface Telemetry", "fields": ["ContentName", "AppName", "ScanResult"], "enable_vi": "Bật mặc định với Windows Defender / EDR hiện đại", "volume": "low", "why_vi": "Chặn và ghi nhận nội dung đã giải mã của PowerShell, VBScript, JScript và .NET trước khi chạy."}
+            ],
+            "skip": [
+                {"source": "Viết hàng trăm luật regex chỉ để bắt từng biến thể đổi chữ hoa/thường", "reason_vi": "Dễ bị vượt qua và tốn công bảo trì; hãy tập trung vào **hành vi sau khi giải mã** (EID 4104, tiến trình cha–con, kết nối mạng, truy cập LSASS)."}
+            ]
+        },
+        "detection": {
+            "logic": [
+                {"name": "Mật độ ký tự làm rối bất thường trên CMD / PowerShell", "logic_vi": "Cảnh báo khi `CommandLine` của `cmd.exe` chứa > 5 ký tự `^`, hoặc `powershell.exe` chứa nhiều hơn 4 ký tự backtick `` ` `` / chuỗi `FromBase64String` + `IEX`.", "fp_vi": "Rất thấp.", "tuning_vi": "Kiểm tra nhanh nội dung EID 4104 đi kèm cùng thời điểm để xem mục đích thực sự."},
+                {"name": "Phát hiện theo hành vi thay vì chuỗi tĩnh", "logic_vi": "Kết hợp tín hiệu obfuscation với hành vi đích: tiến trình cha bất thường (Office/Browser), kết nối mạng ra ngoài, hoặc chạm vào Registry Run / LSASS.", "fp_vi": "Cực thấp.", "tuning_vi": "Đây là chiến lược bền vững nhất theo nguyên lý Pyramid of Pain."}
+            ]
+        },
+        "mitigation": {
+            "items": [
+                {"control": "Bật AMSI & Script Block Logging bắt buộc", "mitre_id": "M1049", "config_vi": "Đảm bảo AMSI luôn hoạt động song hành với EDR và gỡ bỏ PowerShell v2 để ngăn hạ cấp né AMSI.", "applies_to": "Buộc mọi script làm rối phải lộ nội dung thật khi giải mã", "side_effect_vi": "Không ảnh hưởng ứng dụng hợp lệ."},
+                {"control": "Chặn tệp đính kèm làm rối/nén có mật khẩu ở Mail Gateway", "mitre_id": "M1021", "config_vi": "Cách ly email chứa `.html` đính kèm (chống HTML Smuggling) và `.zip`/`.rar` có đặt mật khẩu từ bên ngoài.", "applies_to": "Chặn payload đóng gói trước khi vào tới máy người dùng", "side_effect_vi": "File nén mật khẩu hợp lệ từ đối tác cần kênh truyền riêng hoặc xác nhận thủ công."},
+                {"control": "Áp dụng WDAC / AppLocker cho Script & Binary", "mitre_id": "M1038", "config_vi": "Yêu cầu ký số đối với script quản trị và chặn chạy tệp không tin cậy từ vùng người dùng.", "applies_to": "Dù mã độc đóng gói cỡ nào cũng không được phép thực thi", "side_effect_vi": "Cần quy trình ký số nội bộ cho script của đội IT."}
+            ]
+        }
+    },
+    {
+        "attack_id": "T1195.002",
+        "technique_name": "Compromise Software Supply Chain",
+        "summary_vi": "Kẻ tấn công xâm nhập vào quy trình xây dựng hoặc phân phối phần mềm của nhà cung cấp (như vụ SolarWinds) để chèn backdoor vào bản cập nhật chính chủ có chữ ký số hợp lệ.",
+        "review_status": "draft",
+        "behavior": {
+            "variants": [
+                {
+                    "name": "Chèn mã độc vào bản cập nhật phần mềm chính chủ (Build Pipeline Compromise)",
+                    "how_vi": "Chèn DLL/thư viện độc hại ngay trong quá trình biên dịch của nhà cung cấp khiến bản cập nhật vẫn mang chữ ký số hợp lệ và tự động phân phối tới hàng nghìn khách hàng.",
+                    "prerequisites_vi": "Kẻ tấn công chiếm được máy chủ build/CI hoặc kho mã nguồn của nhà cung cấp.",
+                    "platforms": ["Windows", "Linux", "macOS"]
+                },
+                {
+                    "name": "Gói thư viện mã nguồn mở độc hại (Dependency Confusion / Typosquatting)",
+                    "how_vi": "Đưa gói giả mạo lên npm, PyPI hoặc kho nội bộ; khi lập trình viên hoặc máy chủ CI cài đặt (`npm install`/`pip install`), mã độc chạy ngay trong `postinstall` script.",
+                    "prerequisites_vi": "Quy trình build chưa khoá phiên bản/hash gói phụ thuộc.",
+                    "platforms": ["Windows", "Linux", "macOS"]
+                }
+            ]
+        },
+        "artifacts": {
+            "items": [
+                {"variant": "Bản cập nhật bị cấy mã (SolarWinds)", "kind": "network", "detail_vi": "Phần mềm quản trị/giám sát nội bộ (vốn chỉ nên nói chuyện trong LAN) bỗng nhiên phân giải DNS và mở kết nối HTTPS ra tên miền lạ ngoài Internet."},
+                {"variant": "Bản cập nhật bị cấy mã", "kind": "process", "detail_vi": "Dịch vụ quản trị đã ký số hợp lệ bất ngờ sinh tiến trình con `cmd.exe`, `powershell.exe` hoặc nạp DLL mới ngay sau thời điểm nâng cấp phiên bản."},
+                {"variant": "Gói thư viện độc hại", "kind": "process", "detail_vi": "`node`, `npm`, `python`, `pip` trong quá trình cài gói mở kết nối đẩy biến môi trường (`.env`, AWS keys) ra IP/domain bên ngoài."}
+            ],
+            "baseline": [
+                {"context_vi": "Kết nối mạng của máy chủ quản trị nội bộ (Monitoring / Backup / NMS)", "normal_vi": "Chỉ giao tiếp nội bộ với các máy chủ được giám sát và kết nối định kỳ tới đúng 1 domain cập nhật chính chủ của hãng.", "anomalous_vi": "Máy chủ quản trị bỗng truy vấn tên miền ngẫu nhiên (DGA/DNS beacon) hoặc kết nối ra hạ tầng đám mây không liên quan tới hãng phần mềm."},
+                {"context_vi": "Hành vi sau nâng cấp phần mềm", "normal_vi": "Dịch vụ chạy ổn định, không sinh shell hay đọc thông tin xác thực hệ thống.", "anomalous_vi": "Vài ngày/tuần sau bản cập nhật (sleep delay), tiến trình dịch vụ bắt đầu dò mạng, đọc chứng chỉ SAML hoặc tạo tài khoản mới."}
+            ]
+        },
+        "telemetry": {
+            "collect": [
+                {"source": "DNS Server / Zeek / Firewall", "event": "DNS Query & Outbound Connection Logs", "fields": ["src_ip", "query", "dest_ip", "dest_port", "bytes_out"], "enable_vi": "Ghi log toàn bộ truy vấn DNS và kết nối chiều ra từ phân vùng máy chủ quản trị", "volume": "medium", "why_vi": "Vụ SolarWinds cho thấy chữ ký số hợp lệ vượt qua AV, nhưng truy vấn DNS bất thường từ máy chủ quản trị lại là dấu vết phơi bày rõ nhất."},
+                {"source": "Sysmon / EDR", "event": "Sysmon EID 1 (Process) & EID 3 (Network)", "fields": ["Image", "ParentImage", "CommandLine", "DestinationHostname", "Hashes"], "enable_vi": "Giám sát cả phần mềm đã ký số trên máy chủ trọng yếu (không whitelist mù quáng)", "volume": "medium", "why_vi": "Phát hiện khi phần mềm chính chủ bắt đầu có hành vi sai lệch so với baseline (như sinh shell hoặc gọi mạng lạ)."},
+                {"source": "CI/CD & Artifact Registry", "event": "Build & Package Install Audit Logs", "fields": ["repo", "package_name", "version", "sha256", "runner_ip"], "enable_vi": "Bật audit log trên GitHub Actions / GitLab CI / Nexus", "volume": "low", "why_vi": "Phát hiện sớm gói phụ thuộc lạ hoặc thay đổi trái phép trong pipeline build."}
+            ],
+            "skip": [
+                {"source": "Tin tưởng tuyệt đối mọi tệp có chữ ký số hợp lệ (bỏ qua giám sát hành vi)", "reason_vi": "Đây chính là điểm mù chết người trong tấn công chuỗi cung ứng: tệp bị cấy mã vẫn mang chữ ký số thật của nhà cung cấp."}
+            ]
+        },
+        "detection": {
+            "logic": [
+                {"name": "Máy chủ quản trị / Monitoring kết nối ra tên miền lạ", "logic_vi": "Lập danh sách cho phép (allowlist) domain chiều ra cho máy chủ hạ tầng (SolarWinds, SCCM, Backup, SIEM); cảnh báo ngay bất kỳ truy vấn DNS/HTTPS nào ra ngoài danh sách đó.", "fp_vi": "Rất thấp sau khi thiết lập baseline 1–2 tuần.", "tuning_vi": "Cập nhật allowlist khi hãng thay đổi hạ tầng phân phối bản vá."},
+                {"name": "Phần mềm quản trị sinh tiến trình shell hoặc đọc kho chứng chỉ", "logic_vi": "Cảnh báo khi tiến trình dịch vụ hạ tầng sinh `powershell.exe`/`cmd.exe` hoặc truy cập kho chứng chỉ/AD bất thường.", "fp_vi": "Thấp.", "tuning_vi": "Đối chiếu ngay với lịch thay đổi cấu hình (Change Request) của đội hạ tầng."}
+            ]
+        },
+        "mitigation": {
+            "items": [
+                {"control": "Chặn hoàn toàn Internet chiều ra cho máy chủ quản trị trọng yếu", "mitre_id": "M1030", "config_vi": "Đặt máy chủ giám sát/quản trị trong vùng mạng cô lập, chặn outbound Internet mặc định; tải bản vá qua máy trung gian có kiểm duyệt.", "applies_to": "Dù bản cập nhật bị cấy backdoor, mã độc vẫn không thể liên lạc về máy chủ C2", "side_effect_vi": "Phải cập nhật phần mềm theo quy trình offline/staging thay vì bấm auto-update trực tiếp."},
+                {"control": "Khoá phiên bản & Hash gói phụ thuộc (Lockfile + Private Registry)", "mitre_id": "M1047", "config_vi": "Bắt buộc dùng `package-lock.json` / hash pinning, cài gói qua proxy nội bộ (Artifactory/Nexus) và tắt chạy script tự động không cần thiết khi cài.", "applies_to": "Chặn tấn công Dependency Confusion và gói mã nguồn mở bị cấy mã", "side_effect_vi": "Lập trình viên phải qua bước kiểm duyệt khi thêm thư viện mới."},
+                {"control": "Nguyên tắc quyền tối thiểu cho tài khoản dịch vụ phần mềm bên thứ ba", "mitre_id": "M1026", "config_vi": "Không cấp quyền Domain Admin cho công cụ giám sát/quản trị bên thứ ba; tách riêng quyền đọc giám sát.", "applies_to": "Giới hạn thiệt hại nếu phần mềm bên thứ ba bị chiếm quyền", "side_effect_vi": "Một số tính năng tự động sửa lỗi từ xa của phần mềm quản trị sẽ bị hạn chế."}
+            ]
+        }
     }
 ]
 
