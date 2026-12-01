@@ -298,7 +298,7 @@ export function ExplorerPage() {
                 <text x="145" y="124" textAnchor="middle" className="fill-white text-2xl font-bold font-mono">
                   {venn.onlyA.length}
                 </text>
-                <text x="145" y="142" textAnchor="middle" className="fill-slate-400 text-[10px]">
+                <text x="145" y="142" textAnchor="middle" className="fill-slate-400 text-xs">
                   Kỹ thuật riêng
                 </text>
 
@@ -308,7 +308,7 @@ export function ExplorerPage() {
                 <text x="260" y="124" textAnchor="middle" className="fill-emerald-400 text-2xl font-bold font-mono">
                   {venn.shared.length}
                 </text>
-                <text x="260" y="142" textAnchor="middle" className="fill-emerald-200 text-[10px]">
+                <text x="260" y="142" textAnchor="middle" className="fill-emerald-200 text-xs">
                   ({venn.jaccardPct}% Jaccard)
                 </text>
 
@@ -318,7 +318,7 @@ export function ExplorerPage() {
                 <text x="375" y="124" textAnchor="middle" className="fill-white text-2xl font-bold font-mono">
                   {venn.onlyB.length}
                 </text>
-                <text x="375" y="142" textAnchor="middle" className="fill-slate-400 text-[10px]">
+                <text x="375" y="142" textAnchor="middle" className="fill-slate-400 text-xs">
                   Kỹ thuật riêng
                 </text>
               </svg>
@@ -389,7 +389,7 @@ export function ExplorerPage() {
               />
             </div>
 
-            <div className="font-mono text-[11px] text-slate-500 px-1">
+            <div className="font-mono text-[13px] text-slate-500 px-1">
               Hiển thị {filteredItems.length} / {items.length} mục
             </div>
 
@@ -426,7 +426,7 @@ export function ExplorerPage() {
                           {item.attack_id}
                         </span>
                         {item.type && (
-                          <span className="font-mono text-[10px] uppercase text-slate-400">
+                          <span className="font-mono text-xs uppercase text-slate-400">
                             {item.type}
                           </span>
                         )}
@@ -435,7 +435,7 @@ export function ExplorerPage() {
                         {item.name}
                       </div>
                       {item.data?.aliases && item.data.aliases.length > 1 && (
-                        <div className="text-[11px] text-slate-500 truncate">
+                        <div className="text-[13px] text-slate-500 truncate">
                           Aliases: {item.data.aliases.join(', ')}
                         </div>
                       )}
@@ -476,7 +476,7 @@ export function ExplorerPage() {
                       {detail.metadata.aliases.map((al) => (
                         <span
                           key={al}
-                          className="rounded-md bg-violet-500/10 border border-violet-500/30 px-2 py-0.5 font-mono text-[11px] text-violet-700 dark:text-violet-300"
+                          className="rounded-md bg-violet-500/10 border border-violet-500/30 px-2 py-0.5 font-mono text-[13px] text-violet-700 dark:text-violet-300"
                         >
                           {al}
                         </span>
@@ -514,7 +514,7 @@ export function ExplorerPage() {
                             >
                               {stage.attack_id} • {stage.name} ({tmeta.viTitle})
                             </span>
-                            <span className="font-mono text-[11px] text-slate-400">
+                            <span className="font-mono text-[13px] text-slate-400">
                               {stage.techniques.length} kỹ thuật
                             </span>
                           </div>
@@ -534,7 +534,7 @@ export function ExplorerPage() {
                                   {t.name}
                                 </div>
                                 {t.procedure_description && (
-                                  <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
+                                  <p className="text-[13px] text-slate-500 dark:text-slate-400 line-clamp-2">
                                     {t.procedure_description}
                                   </p>
                                 )}

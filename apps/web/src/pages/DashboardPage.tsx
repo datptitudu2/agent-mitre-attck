@@ -117,10 +117,10 @@ export function DashboardPage() {
         className="relative border-2 border-line bg-surface p-6 sm:p-8 lg:p-10 rounded-xs overflow-hidden shadow-lg transition-colors"
       >
         {/* Architectural drafting marks */}
-        <div className="hidden sm:block absolute top-2.5 left-3.5 font-mono text-[9px] text-bone-500 uppercase tracking-widest pointer-events-none">
+        <div className="hidden sm:block absolute top-2.5 left-3.5 font-mono text-xs text-bone-500 uppercase tracking-widest pointer-events-none">
           DOC.REF // ATT&amp;CK-LAB-CORE · SEC-01
         </div>
-        <div className="absolute top-2.5 right-3.5 font-mono text-[9px] text-bone-500 uppercase tracking-widest pointer-events-none">
+        <div className="absolute top-2.5 right-3.5 font-mono text-xs text-bone-500 uppercase tracking-widest pointer-events-none">
           <span className="sm:hidden">STIX 2.1 · </span>
           <span className="hidden sm:inline">STIX 2.1 LIVE · </span>
           ENTERPRISE v{currentVer}
@@ -130,7 +130,7 @@ export function DashboardPage() {
           {/* Cột trái: Văn bản biên tập báo chí & Hành động trọng tâm */}
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-3.5">
-              <div className="inline-flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold text-attack uppercase tracking-wider">
+              <div className="inline-flex flex-wrap items-center gap-2 font-mono text-[13px] font-bold text-attack uppercase tracking-wider">
                 <span className="px-2.5 py-1 border border-attack/40 bg-attack-muted/20 rounded-xs inline-flex items-center gap-1.5 shadow-sm">
                   <span className="h-1.5 w-1.5 rounded-full bg-attack animate-ping" />
                   <span>▲ PHÒNG THÍ NGHIỆM CHIẾN TRƯỜNG SỐ</span>
@@ -185,7 +185,7 @@ export function DashboardPage() {
               >
                 <Search className="h-3.5 w-3.5" />
                 <span>Tìm nhanh</span>
-                <kbd className="rounded-xs border border-line bg-surface px-1.5 py-0.5 text-[10px] text-bone-300">
+                <kbd className="rounded-xs border border-line bg-surface px-1.5 py-0.5 text-xs text-bone-300">
                   Ctrl + K
                 </kbd>
               </button>
@@ -193,7 +193,7 @@ export function DashboardPage() {
 
             {/* Khối Tóm tắt 3 Thay đổi Lớn Kiến trúc ATT&CK (v18 → v20.1) */}
             <div className="border-t border-line pt-5 space-y-3">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-bone-500">
+              <div className="flex items-center justify-between font-mono text-xs uppercase tracking-widest text-bone-500">
                 <span className="flex items-center gap-1.5">
                   <Zap className="h-3 w-3 text-attack" />
                   <span>// 3 THAY ĐỔI LỚN KIẾN TRÚC ATT&amp;CK (v18 → v{currentVer})</span>
@@ -204,14 +204,14 @@ export function DashboardPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-sans text-xs">
                 {/* v18+ */}
                 <div className="border border-line bg-surface-elevated p-3.5 rounded-xs space-y-1.5 transition-colors hover:border-defend/50">
-                  <div className="font-mono text-[10px] font-bold text-defend dark:text-[#00E5A3] uppercase tracking-wider flex items-center gap-1.5">
+                  <div className="font-mono text-xs font-bold text-defend dark:text-[#00E5A3] uppercase tracking-wider flex items-center gap-1.5">
                     <Radar className="h-3.5 w-3.5" />
                     <span>01 · ATT&amp;CK v18+</span>
                   </div>
                   <div className="text-[12px] font-bold text-bone-100">
                     Detection Engineering mới
                   </div>
-                  <p className="text-[11px] text-bone-300 leading-snug">
+                  <p className="text-[13px] text-bone-300 leading-snug">
                     Bỏ Data Source cũ, triển khai chuỗi 3 tầng:{' '}
                     <span className="font-mono text-defend dark:text-[#00E5A3] font-semibold">DET → AN → DC</span>.
                   </p>
@@ -219,14 +219,14 @@ export function DashboardPage() {
 
                 {/* v19+ */}
                 <div className="border border-line bg-surface-elevated p-3.5 rounded-xs space-y-1.5 transition-colors hover:border-attack/50">
-                  <div className="font-mono text-[10px] font-bold text-attack dark:text-[#FF5A36] uppercase tracking-wider flex items-center gap-1.5">
+                  <div className="font-mono text-xs font-bold text-attack dark:text-[#FF5A36] uppercase tracking-wider flex items-center gap-1.5">
                     <ShieldOff className="h-3.5 w-3.5" />
                     <span>02 · ATT&amp;CK v19+</span>
                   </div>
                   <div className="text-[12px] font-bold text-bone-100">
                     Tách đôi Evasion → 15 Tactics
                   </div>
-                  <p className="text-[11px] text-bone-300 leading-snug">
+                  <p className="text-[13px] text-bone-300 leading-snug">
                     Tách thành <strong className="text-bone-100">Stealth (TA0005)</strong> &amp;{' '}
                     <strong className="text-bone-100">Defense Impairment (TA0112)</strong>.
                   </p>
@@ -234,14 +234,14 @@ export function DashboardPage() {
 
                 {/* v20+ */}
                 <div className="border border-line bg-surface-elevated p-3.5 rounded-xs space-y-1.5 transition-colors hover:border-amber-500/50">
-                  <div className="font-mono text-[10px] font-bold text-caution dark:text-[#F59E0B] uppercase tracking-wider flex items-center gap-1.5">
+                  <div className="font-mono text-xs font-bold text-caution dark:text-[#F59E0B] uppercase tracking-wider flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5" />
                     <span>03 · ATT&amp;CK v20+</span>
                   </div>
                   <div className="text-[12px] font-bold text-bone-100">
                     Bảo mật AI / LLM &amp; ICS
                   </div>
-                  <p className="text-[11px] text-bone-300 leading-snug">
+                  <p className="text-[13px] text-bone-300 leading-snug">
                     Bổ sung kỹ thuật nhắm vào hệ thống AI (Prompt Injection, Exfiltration) &amp; ICS.
                   </p>
                 </div>
@@ -262,7 +262,7 @@ export function DashboardPage() {
          ========================================================================= */}
       <section aria-label="Số liệu trực tiếp từ cơ sở dữ liệu STIX">
         <div className="border-2 border-line bg-surface rounded-xs overflow-hidden shadow-sm transition-colors">
-          <div className="border-b border-line px-4 py-3 flex items-center justify-between font-mono text-[10px] text-bone-500 uppercase tracking-widest bg-surface-subtle">
+          <div className="border-b border-line px-4 py-3 flex items-center justify-between font-mono text-xs text-bone-500 uppercase tracking-widest bg-surface-subtle">
             <span className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-defend animate-pulse" />
               <span className="font-bold text-bone-300">
@@ -281,9 +281,9 @@ export function DashboardPage() {
                 transition={{ delay: i * 0.03 }}
                 className="p-4 sm:p-5 space-y-2 bg-surface hover:bg-surface-elevated transition-colors"
               >
-                <div className="flex items-center justify-between font-mono text-[10px] text-bone-500">
+                <div className="flex items-center justify-between font-mono text-xs text-bone-500">
                   <span className="font-bold">{card.num}</span>
-                  <span className="text-[9px] uppercase tracking-wider text-attack font-bold px-1.5 py-0.5 border border-attack/30 bg-attack-muted/10 rounded-xs">
+                  <span className="text-xs uppercase tracking-wider text-attack font-bold px-1.5 py-0.5 border border-attack/30 bg-attack-muted/10 rounded-xs">
                     {card.tag}
                   </span>
                 </div>
@@ -296,7 +296,7 @@ export function DashboardPage() {
                   {card.label}
                 </div>
 
-                <div className="text-[11px] text-bone-400 font-mono leading-tight">
+                <div className="text-[13px] text-bone-400 font-mono leading-tight">
                   {card.sub}
                 </div>
               </motion.div>
@@ -341,7 +341,7 @@ export function DashboardPage() {
           </div>
         </Link>
 
-        {/* Cửa ngõ 2: Agent Telemetry Planner */}
+        {/* Cửa ngõ 2: Độ phủ Telemetry & Luật */}
         <Link
           to="/agent"
           className="group relative border-2 border-line bg-surface p-5 sm:p-6 rounded-xs hover:border-defend hover:bg-surface-elevated transition-all flex flex-col justify-between shadow-sm hover:shadow-md"
@@ -349,17 +349,17 @@ export function DashboardPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs font-bold text-defend uppercase tracking-wider">
-                TELEMETRY // PLANNER
+                TELEMETRY // ĐỘ PHỦ
               </span>
               <Sliders className="h-4 w-4 text-bone-400 group-hover:text-defend transition-colors" />
             </div>
 
             <h2 className="font-display text-lg sm:text-xl font-bold text-bone-100 group-hover:text-defend transition-colors">
-              Agent Planner
+              Độ phủ
             </h2>
 
             <p className="text-xs leading-relaxed text-bone-300">
-              Đo lường độ phủ của EDR agent qua 15 Tactics, nhận diện vùng mù và thuật toán gợi ý Greedy Marginal Gain.
+              Hai câu hỏi: agent có thấy được technique không (telemetry) và đội đã bắt được chưa (luật). Kèm gợi ý nên thu thêm nguồn nào.
             </p>
           </div>
 
@@ -448,7 +448,7 @@ export function DashboardPage() {
               <Bookmark className="h-4 w-4 text-attack" />
               <span>Hồ sơ Kỹ thuật đã Đánh dấu ({bookmarks.length})</span>
             </div>
-            <span className="font-mono text-[10px] text-bone-500 uppercase font-semibold">
+            <span className="font-mono text-xs text-bone-500 uppercase font-semibold">
               BẤM ĐỂ MỞ NHANH HỒ SƠ TECHNIQUE
             </span>
           </div>
@@ -463,7 +463,7 @@ export function DashboardPage() {
               >
                 <span className="font-bold text-attack">▲</span>
                 <span>{bm.attack_id}</span>
-                <span className="text-[10px] text-bone-500">
+                <span className="text-xs text-bone-500">
                   ({bm.domain.replace('-attack', '')})
                 </span>
               </button>

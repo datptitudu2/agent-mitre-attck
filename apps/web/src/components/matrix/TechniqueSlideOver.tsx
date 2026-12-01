@@ -9,13 +9,12 @@ import {
   ExternalLink,
   FileCode2,
   Languages,
-  Sparkles,
   Terminal,
   X,
 } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { getTacticMeta } from '@/lib/tacticTheme'
-import type { AnnotatedLogSample, SigmaRule, TechniqueDetail } from '@/lib/types'
+import type { AnnotatedLogSample, PlaybookResponse, SigmaRule, TechniqueDetail } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useTechniqueTranslation } from '@/hooks/useTechniqueTranslation'
 import { useBookmarks, useTechniqueNote } from '@/hooks/useUserData'
@@ -24,6 +23,7 @@ import { renderStixText, StixArticleViewer } from '@/lib/stixRenderer'
 import { AnnotatedLogReader } from '@/components/telemetry/AnnotatedLogReader'
 import { SigmaRuleViewer } from '@/components/detection/SigmaRuleViewer'
 import { KnowledgeHovercard } from '@/components/common/KnowledgeHovercard'
+import { ChainPlaybook } from './ChainPlaybook'
 
 // 15 Tactics chuẩn Enterprise v20.1 theo thứ tự chuỗi tấn công (Không cuộn ngang, vừa khít khung)
 // ST = Stealth (TA0005 v19+), DI = Defense Impairment (TA0112 v19+)
@@ -48,6 +48,7 @@ const ALL_15_TACTICS = [
 export function TechniqueSlideOver() {
   const { selectedTechnique, openTechnique, closeTechnique } = useUiStore()
   const [activeSection, setActiveSection] = useState<string>('sec-00')
+  const [contextOpen, setContextOpen] = useState(false)
   const [noteDraft, setNoteDraft] = useState('')
   const [noteSavedToast, setNoteSavedToast] = useState(false)
   const [expandedMitigations, setExpandedMitigations] = useState<Record<string, boolean>>({})
@@ -102,12 +103,22 @@ export function TechniqueSlideOver() {
     enabled: Boolean(attackId),
   })
 
+  const { data: playbookData } = useQuery({
+    queryKey: ['playbook', attackId, detail?.name],
+    queryFn: () =>
+      apiFetch<PlaybookResponse>(
+        `/api/detection/playbooks/${encodeURIComponent(attackId!)}?name=${encodeURIComponent(detail!.name)}`,
+      ),
+    enabled: Boolean(attackId && detail?.name),
+  })
+
 
   useEffect(() => {
     setNoteDraft(note?.body_md ?? '')
   }, [note?.body_md, attackId])
 
   useEffect(() => {
+    setContextOpen(false)
     setExpandedMitigations({})
     setExpandedAnalytics({})
     setExpandedProcedures({})
@@ -145,6 +156,17 @@ export function TechniqueSlideOver() {
   }, [detail])
 
   const scrollToSec = (secId: string) => {
+    if (secId === 'sec-ctx') {
+      setContextOpen(true)
+      setTimeout(() => {
+        const el = document.getElementById(secId)
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          setActiveSection(secId)
+        }
+      }, 40)
+      return
+    }
     const el = document.getElementById(secId)
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -362,17 +384,14 @@ export function TechniqueSlideOver() {
     return { rank, total: 227, dots: activeDots }
   }, [detail])
 
-  // Danh mục 9 mục dính cho Mini-TOC
+  // Danh mục 6 mục dính cho Mini-TOC
   const tocItems = [
-    { id: 'sec-00', num: '00', label: 'Chuỗi 6 mắt xích' },
-    { id: 'sec-01', num: '01', label: 'Bản chất hành vi' },
-    { id: 'sec-02', num: '02', label: 'Thước 15 Tactic' },
-    { id: 'sec-03', num: '03', label: 'Ai từng dùng' },
-    { id: 'sec-04', num: '04', label: 'Đường chân trời' },
-    { id: 'sec-05', num: '05', label: 'Cách bắt (DET)' },
-    { id: 'sec-06', num: '06', label: 'Cách chặn' },
-    { id: 'sec-07', num: '07', label: 'Nguyên văn STIX' },
-    { id: 'sec-08', num: '08', label: 'Ghi nhớ thụ động' },
+    { id: 'sec-00', num: '00', label: 'Hồ sơ 5 mắt xích' },
+    { id: 'sec-ctx', num: '01', label: 'Bối cảnh' },
+    { id: 'sec-05', num: '02', label: 'Phát hiện & Sigma' },
+    { id: 'sec-06', num: '03', label: 'Chặn' },
+    { id: 'sec-07', num: '04', label: 'Nguyên văn MITRE' },
+    { id: 'sec-08', num: '05', label: 'Ghi chú' },
   ]
 
   return (
@@ -405,7 +424,7 @@ export function TechniqueSlideOver() {
             <div className="border-b border-line bg-surface-elevated px-6 py-4 shrink-0">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[13px]">
                     <span className="font-bold text-attack">
                       ▲ {detail?.attack_id ?? selectedTechnique.attackId}
                     </span>
@@ -449,7 +468,7 @@ export function TechniqueSlideOver() {
                   </h1>
 
                   {detail && (
-                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5 font-mono text-[11px] text-bone-400">
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5 font-mono text-[13px] text-bone-400">
                       {detail.tactics.map((tac) => {
                         const meta = getTacticMeta(tac)
                         return (
@@ -492,7 +511,7 @@ export function TechniqueSlideOver() {
                     type="button"
                     onClick={toggleTranslate}
                     disabled={isTranslating}
-                    title="Chuyển đổi Tiếng Việt / Tiếng Anh"
+                    title="Dịch máy các phần tiếng Anh STIX (Hồ sơ 5 mắt xích đã là tiếng Việt)"
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-xs border px-2.5 py-1.5 font-mono text-xs transition-colors',
                       isTranslated
@@ -551,7 +570,7 @@ export function TechniqueSlideOver() {
                     >
                       <span>{num}</span>
                       {/* Tooltip hiển thị khi hover */}
-                      <span className="hidden group-hover:block absolute top-full left-1/2 -translate-x-1/2 mt-1.5 px-2 py-0.5 bg-ink-950 border border-line text-[10px] text-bone-200 whitespace-nowrap z-30 shadow-md">
+                      <span className="hidden group-hover:block absolute top-full left-1/2 -translate-x-1/2 mt-1.5 px-2 py-0.5 bg-ink-950 border border-line text-xs text-bone-200 whitespace-nowrap z-30 shadow-md">
                         {label}
                       </span>
                     </button>
@@ -559,6 +578,12 @@ export function TechniqueSlideOver() {
                 })}
               </div>
             </nav>
+
+            {isTranslated && (
+              <div className="border-b border-line bg-caution/10 px-6 py-2 font-mono text-xs text-caution">
+                BẢN DỊCH MÁY — thuật ngữ kỹ thuật giữ nguyên tiếng Anh. Nội dung Hồ sơ 5 mắt xích là bản biên soạn tiếng Việt.
+              </div>
+            )}
 
             {/* 3. Thân Hồ sơ Cuộn một mạch (Single Column Scroll) */}
             <div
@@ -580,130 +605,93 @@ export function TechniqueSlideOver() {
               {detail && (
                 <>
                   {/* =========================================================
-                      00. THẺ NHANH: CHUỖI 5 MẮT XÍCH (KHUNG VIỀN DUY NHẤT)
+                      00. THẺ NHANH: HỒ SƠ 5 MẮT XÍCH + ANNOTATED LOG READER
                      ========================================================= */}
                   <section
                     id="sec-00"
                     data-dossier-sec
-                    className="border-2 border-[#FF5A36]/60 bg-surface-elevated p-5 rounded-xs space-y-3.5 relative shadow-[0_0_12px_rgba(255,90,54,0.15)]"
+                    className="border border-line bg-surface-elevated p-5 rounded-xs space-y-5 relative"
                   >
-                    <div className="flex items-center justify-between border-b border-line/60 pb-2">
-                      <div className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2.5 py-1 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-[0_0_8px_rgba(255,90,54,0.25)]">
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span>THẺ NHANH // CHUỖI 5 MẮT XÍCH ĐỊNH VỊ KỸ THUẬT</span>
-                      </div>
-                      <span className="font-mono text-[10px] text-bone-500 uppercase">
-                        KHUNG TƯ DUY THỰC CHIẾN
-                      </span>
-                    </div>
+                    <ChainPlaybook
+                      attackId={detail.attack_id}
+                      playbook={playbookData?.playbook}
+                      caseLinks={playbookData?.case_links ?? []}
+                      fallback={fiveChainDossier}
+                      sigmaCount={techSigmaData?.rules?.length ?? 0}
+                      onScrollToSigma={() => scrollToSec('sec-05')}
+                      onNavigateCase={closeTechnique}
+                    />
 
-                    <div className="space-y-2.5 font-sans text-xs sm:text-[13px]">
-                      {/* 1. Hành vi */}
-                      <div className="flex items-start gap-2.5">
-                        <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/15 px-2 py-0.5 rounded-xs font-mono text-[11px] font-bold uppercase tracking-wider shrink-0 select-none shadow-[0_0_6px_rgba(255,90,54,0.2)]">
-                          ① Hành vi
-                        </span>
-                        <div className="text-bone-100 leading-relaxed font-normal pt-0.5">
-                          {renderStixText(fiveChainDossier.action).content}
+                    {/* Mẫu Log thực chiến có chú giải (Annotated Log Reader) */}
+                    {techLogsData?.logs && techLogsData.logs.length > 0 && (
+                      <div className="pt-4 border-t border-line/60 space-y-2.5">
+                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-signal-amber uppercase tracking-wider">
+                          <Terminal className="h-4 w-4" />
+                          <span>MẪU NHẬT KÝ THỰC CHIẾN CÓ CHÚ GIẢI TỪNG DÒNG</span>
                         </div>
+                        {techLogsData.logs.map((sampleLog) => (
+                          <AnnotatedLogReader key={sampleLog.id} sample={sampleLog} compact />
+                        ))}
                       </div>
-
-                      {/* 2. Dấu vết */}
-                      <div className="flex items-start gap-2.5">
-                        <span className="border border-[#F2B84B] text-[#F2B84B] bg-[#F2B84B]/15 px-2 py-0.5 rounded-xs font-mono text-[11px] font-bold uppercase tracking-wider shrink-0 select-none shadow-[0_0_6px_rgba(242,184,75,0.2)]">
-                          ② Dấu vết
-                        </span>
-                        <div className="text-bone-200 leading-relaxed font-normal pt-0.5">
-                          {renderStixText(fiveChainDossier.artifact).content}
-                        </div>
-                      </div>
-
-                      {/* 3. Nguồn Log */}
-                      <div className="flex items-start gap-2.5">
-                        <span className="border border-[#6FCFB2] text-[#6FCFB2] bg-[#6FCFB2]/15 px-2 py-0.5 rounded-xs font-mono text-[11px] font-bold uppercase tracking-wider shrink-0 select-none shadow-[0_0_6px_rgba(111,207,178,0.2)]">
-                          ③ Nguồn Log
-                        </span>
-                        <div className="text-bone-200 leading-relaxed font-normal pt-0.5">
-                          {renderStixText(fiveChainDossier.logSource).content}
-                        </div>
-                      </div>
-
-                      {/* 4. Cách bắt */}
-                      <div className="flex items-start gap-2.5">
-                        <span className="border border-[#6FCFB2] text-[#6FCFB2] bg-[#6FCFB2]/15 px-2 py-0.5 rounded-xs font-mono text-[11px] font-bold uppercase tracking-wider shrink-0 select-none shadow-[0_0_6px_rgba(111,207,178,0.2)]">
-                          ④ Cách bắt
-                        </span>
-                        <div className="text-bone-200 leading-relaxed font-normal pt-0.5">
-                          {renderStixText(fiveChainDossier.detection).content}
-                          {techSigmaData?.rules && techSigmaData.rules.length > 0 && (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] px-2 py-0.5 rounded-xs bg-signal-amber/15 text-signal-amber border border-signal-amber/30 font-bold ml-2">
-                              <FileCode2 className="h-3 w-3" />
-                              {techSigmaData.rules.length} LUẬT SIGMAHQ
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* 5. Cách chặn */}
-                      <div className="flex items-start gap-2.5">
-                        <span className="border border-[#F2B84B] text-[#F2B84B] bg-[#F2B84B]/15 px-2 py-0.5 rounded-xs font-mono text-[11px] font-bold uppercase tracking-wider shrink-0 select-none shadow-[0_0_6px_rgba(242,184,75,0.2)]">
-                          ⑤ Cách chặn
-                        </span>
-                        <div className="text-bone-200 leading-relaxed font-normal pt-0.5">
-                          {renderStixText(fiveChainDossier.mitigation).content}
-                        </div>
-                      </div>
-
-                      {/* Mẫu Log thực chiến có chú giải (Annotated Log Reader) */}
-                      {techLogsData?.logs && techLogsData.logs.length > 0 && (
-                        <div className="pt-3 border-t border-line/60 space-y-2">
-                          <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-signal-amber uppercase tracking-wider">
-                            <Terminal className="h-3.5 w-3.5" />
-                            <span>MẪU NHẬT KÝ THỰC CHIẾN CÓ CHÚ GIẢI TỪNG DÒNG</span>
-                          </div>
-                          {techLogsData.logs.map((sampleLog) => (
-                            <AnnotatedLogReader key={sampleLog.id} sample={sampleLog} compact />
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                    )}
                   </section>
 
                   {/* =========================================================
-                      01. LÀ GÌ TRONG ĐỜI THỰC & ẨN DỤ
+                      BỐI CẢNH (GỘP 01–04, MẶC ĐỊNH THU GỌN)
                      ========================================================= */}
-                  <section id="sec-01" data-dossier-sec className="space-y-4 pt-2">
-                    <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
-                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
-                        MỤC 01 // DIỄN GIẢI THỰC CHIẾN
+                  <section id="sec-ctx" data-dossier-sec className="border border-line bg-surface-elevated rounded-xs">
+                    <button
+                      type="button"
+                      aria-expanded={contextOpen}
+                      onClick={() => setContextOpen((v) => !v)}
+                      className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left font-mono text-xs font-bold uppercase tracking-wider text-bone-200 hover:text-bone-100 hover:bg-surface transition-colors"
+                    >
+                      <span>
+                        BỐI CẢNH — diễn giải, vị trí trong chuỗi tấn công, ai đã dùng, tầm nhìn phòng thủ
                       </span>
-                      <h2 className="font-display text-xl font-bold text-bone-100">
-                        Bản chất Hành vi &amp; Góc nhìn Đời thường
-                      </h2>
-                    </div>
+                      <span className="inline-flex items-center gap-1 text-bone-400 shrink-0">
+                        <span className="hidden sm:inline">{contextOpen ? 'Thu gọn' : 'Mở xem'}</span>
+                        {contextOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                      </span>
+                    </button>
 
-                    <div className="space-y-3 font-sans text-xs sm:text-[13px] text-bone-300 leading-relaxed">
-                      <div>
-                        {renderStixText(
-                          `${detail.name} (${detail.attack_id}) là một ${
-                            detail.is_subtechnique ? 'kỹ thuật nhánh (Sub-technique)' : 'kỹ thuật (Technique)'
-                          } thuộc giai đoạn ${detail.tactics.join(', ')} trong ma trận ATT&CK.`,
-                        ).content}
-                      </div>
-
-                      {/* Ẩn dụ thực tế: Chỉ hiển thị khi đã được kiểm duyệt (reviewed) */}
-                      {detail.metaphor_vi && detail.metaphor_status === 'reviewed' ? (
-                        <div className="border-l-2 border-attack/60 bg-surface-elevated p-3.5 space-y-1">
-                          <div className="font-mono text-xs font-bold text-attack flex items-center justify-between">
-                            <span>❖ ẨN DỤ ĐỜI THƯỜNG: {detail.metaphor_title || ''}</span>
-                            <span className="text-[9px] border border-defend/50 text-defend bg-defend/10 px-1.5 py-0.2 rounded-xs font-bold">
-                              ĐÃ DUYỆT
+                    {contextOpen && (
+                      <div className="px-4 pb-6 pt-3 border-t border-line space-y-8">
+                        {/* =========================================================
+                            01. LÀ GÌ TRONG ĐỜI THỰC & ẨN DỤ
+                           ========================================================= */}
+                        <section id="sec-01" className="space-y-4">
+                          <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
+                            <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1">
+                              MỤC 01 // DIỄN GIẢI THỰC CHIẾN
                             </span>
+                            <h2 className="font-display text-xl font-bold text-bone-100">
+                              Bản chất Hành vi &amp; Góc nhìn Đời thường
+                            </h2>
                           </div>
-                          <p className="text-bone-300 text-xs leading-relaxed">{detail.metaphor_vi}</p>
-                        </div>
-                      ) : (
-                        <div className="p-3 bg-surface border border-line/40 rounded-xs font-mono text-[11px] text-bone-400 italic">
+
+                          <div className="space-y-3 font-sans text-sm text-bone-300 leading-relaxed">
+                            <div>
+                              {renderStixText(
+                                `${detail.name} (${detail.attack_id}) là một ${
+                                  detail.is_subtechnique ? 'kỹ thuật nhánh (Sub-technique)' : 'kỹ thuật (Technique)'
+                                } thuộc giai đoạn ${detail.tactics.join(', ')} trong ma trận ATT&CK.`,
+                              ).content}
+                            </div>
+
+                            {/* Ẩn dụ thực tế: Chỉ hiển thị khi đã được kiểm duyệt (reviewed) */}
+                            {detail.metaphor_vi && detail.metaphor_status === 'reviewed' ? (
+                              <div className="border-l-2 border-attack/60 bg-surface p-3.5 space-y-1">
+                                <div className="font-mono text-xs font-bold text-attack flex items-center justify-between">
+                                  <span>❖ ẨN DỤ ĐỜI THƯỜNG: {detail.metaphor_title || ''}</span>
+                                  <span className="text-xs border border-defend/50 text-defend bg-defend/10 px-1.5 py-0.2 rounded-xs font-bold">
+                                    ĐÃ DUYỆT
+                                  </span>
+                                </div>
+                                <p className="text-bone-300 text-sm leading-relaxed">{detail.metaphor_vi}</p>
+                              </div>
+                            ) : (
+                              <div className="p-3 bg-surface border border-line/40 rounded-xs font-mono text-[13px] text-bone-400 italic">
                           [Ẩn dụ đời thường: Chưa có bản duyệt cho kỹ thuật này — Hệ thống ẩn câu mẫu chung để tránh sai lệch bản chất hành vi theo nguyên tắc trung thực].
                         </div>
                       )}
@@ -755,9 +743,9 @@ export function TechniqueSlideOver() {
                   {/* =========================================================
                       02. VỊ TRÍ TRONG CHUỖI TẤN CÔNG (THƯỚC 15 TACTICS VỪA KHUNG)
                      ========================================================= */}
-                  <section id="sec-02" data-dossier-sec className="space-y-4 pt-4 border-t border-line">
+                  <section id="sec-02" className="space-y-4 pt-4 border-t border-line">
                     <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
-                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
+                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
                         MỤC 02 // ĐỊNH VỊ CHIẾN LƯỢC
                       </span>
                       <h2 className="font-display text-xl font-bold text-bone-100">
@@ -786,24 +774,25 @@ export function TechniqueSlideOver() {
                             <div
                               key={tac.id}
                               className={cn(
-                                'flex flex-col items-center justify-between py-1.5 px-0.5 text-center font-mono rounded-xs border transition-all relative h-[86px]',
+                                'flex flex-col items-center justify-between py-1.5 px-0.5 text-center font-mono rounded-xs border transition-all relative h-[86px] overflow-hidden',
                                 isCurrent
                                   ? 'border-[#FF5A36] bg-[#FF5A36] text-[#0A0C0B] font-black shadow-md z-10'
                                   : 'border-line/40 bg-surface text-bone-400 hover:border-line-strong hover:text-bone-100',
                               )}
                               title={`${tac.short} — ${tac.top} ${tac.bot}`}
                             >
-                              <span className="text-[10px] font-bold leading-none">{tac.short}</span>
-                              <div className="text-[8px] tracking-tight leading-tight font-medium text-center py-0.5 select-none">
+                              <span className="text-xs font-bold leading-none">{tac.short}</span>
+                              <div className="hidden sm:block text-xs tracking-tight leading-tight font-medium text-center py-0.5 select-none">
                                 <div>{tac.top}</div>
                                 <div>{tac.bot}</div>
                               </div>
                               {tac.isNewV19 ? (
-                                <span className={cn('text-[7.5px] font-bold leading-none', isCurrent ? 'text-ink-950' : 'text-defend')}>
-                                  v19
+                                <span className={cn('text-xs font-bold leading-none', isCurrent ? 'text-ink-950' : 'text-defend')}>
+                                  <span className="sm:hidden">19</span>
+                                  <span className="hidden sm:inline">v19</span>
                                 </span>
                               ) : (
-                                <span className="text-[7.5px] opacity-40">··</span>
+                                <span className="text-xs opacity-40">··</span>
                               )}
                               {isCurrent && (
                                 <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#FF5A36] rotate-45" />
@@ -815,10 +804,10 @@ export function TechniqueSlideOver() {
 
                       {/* Tuyến đường kề cận (trước -> technique -> sau) */}
                       <div className="border-t border-line/60 pt-2.5 text-xs font-mono text-bone-300">
-                        <div className="text-[11px] text-bone-400 text-center italic py-1.5 bg-surface border border-line/30 rounded-xs">
+                        <div className="text-[13px] text-bone-400 text-center italic py-1.5 bg-surface border border-line/30 rounded-xs">
                           CHƯA ĐỦ DỮ LIỆU ĐỂ LẬP BẢN ĐỒ TUYẾN ĐƯỜNG KỀ CẬN CHO KỸ THUẬT NÀY
                         </div>
-                        <div className="font-mono text-[10px] text-bone-500 text-center pt-1.5">
+                        <div className="font-mono text-xs text-bone-500 text-center pt-1.5">
                           * Thứ tự suy ra từ quan hệ trực tiếp trong các Campaign STIX chính thức, không dùng dữ liệu giả định.
                         </div>
                       </div>
@@ -828,9 +817,9 @@ export function TechniqueSlideOver() {
                   {/* =========================================================
                       03. AI TỪNG DÙNG TRONG THỰC TẾ (CHÒM SAO D3-FORCE & DOT-PLOT)
                      ========================================================= */}
-                  <section id="sec-03" data-dossier-sec className="space-y-4 pt-4 border-t border-line">
+                  <section id="sec-03" className="space-y-4 pt-4 border-t border-line">
                     <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
-                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
+                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
                         MỤC 03 // BẰNG CHỨNG THỰC TẾ
                       </span>
                       <h2 className="font-display text-xl font-bold text-bone-100">
@@ -841,7 +830,7 @@ export function TechniqueSlideOver() {
                     {/* Dot-plot độ phổ biến */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-surface-elevated border border-line font-mono text-xs">
                       <div>
-                        <span className="text-bone-400 uppercase text-[10px] mr-2">XẾP HẠNG ĐỘ PHỔ BIẾN:</span>
+                        <span className="text-bone-400 uppercase text-xs mr-2">XẾP HẠNG ĐỘ PHỔ BIẾN:</span>
                         <strong className="text-attack">Hạng {popularityInfo.rank}</strong>
                         <span className="text-bone-500"> / {popularityInfo.total} Kỹ thuật STIX 2.1</span>
                       </div>
@@ -860,7 +849,7 @@ export function TechniqueSlideOver() {
 
                     {/* Sơ đồ Chòm sao d3-force Deterministic Layout */}
                     <div className="border border-line bg-surface-elevated p-3 rounded-xs space-y-2">
-                      <div className="font-mono text-[10px] uppercase text-bone-500 flex items-center justify-between">
+                      <div className="font-mono text-xs uppercase text-bone-500 flex items-center justify-between">
                         <span>CHÒM SAO QUAN HỆ (○ GROUP · □ SOFTWARE · △ CAMPAIGN):</span>
                         <span>{constellationNodes.length} THỰC THỂ KẾT NỐI</span>
                       </div>
@@ -872,9 +861,9 @@ export function TechniqueSlideOver() {
                       ) : constellationNodes.length < 6 ? (
                         /* Khi ít hơn 6 thực thể: hiển thị dạng danh sách chi tiết có cấu trúc thay vì canvas trống trải */
                         <div className="border border-line bg-surface p-3.5 rounded-xs space-y-2">
-                          <div className="text-[10px] font-mono text-bone-400 flex items-center justify-between pb-1.5 border-b border-line/60">
+                          <div className="text-xs font-mono text-bone-400 flex items-center justify-between pb-1.5 border-b border-line/60">
                             <span className="font-bold text-bone-200">DANH SÁCH THỰC THỂ GHI NHẬN ({constellationNodes.length})</span>
-                            <span className="text-[9px] text-bone-500 uppercase">[BẢNG TỐI ƯU CHO &lt; 6 ĐỐI TƯỢNG]</span>
+                            <span className="text-xs text-bone-500 uppercase">[BẢNG TỐI ƯU CHO &lt; 6 ĐỐI TƯỢNG]</span>
                           </div>
                           <div className="divide-y divide-line/40">
                             {constellationNodes.map((n) => {
@@ -884,7 +873,7 @@ export function TechniqueSlideOver() {
                                 <div key={n.id} className="py-2 flex items-center justify-between gap-3 font-mono text-xs">
                                   <div className="flex items-center gap-2">
                                     <span className={cn(
-                                      'px-2 py-0.5 rounded-xs text-[10px] font-bold uppercase shrink-0',
+                                      'px-2 py-0.5 rounded-xs text-xs font-bold uppercase shrink-0',
                                       isGroup && 'border border-attack text-attack bg-attack/10',
                                       isSoftware && 'border border-bone-400 text-bone-200 bg-surface-elevated',
                                       !isGroup && !isSoftware && 'border border-defend text-defend bg-defend/10',
@@ -892,9 +881,9 @@ export function TechniqueSlideOver() {
                                       {isGroup ? '○ Group' : isSoftware ? '▫ Software' : '△ Campaign'}
                                     </span>
                                     <span className="font-bold text-bone-100">{n.name}</span>
-                                    <span className="text-bone-500 text-[10px]">({n.id})</span>
+                                    <span className="text-bone-500 text-xs">({n.id})</span>
                                   </div>
-                                  <span className="text-[10px] text-bone-400 font-sans italic hidden sm:inline">
+                                  <span className="text-xs text-bone-400 font-sans italic hidden sm:inline">
                                     Ghi nhận qua quan hệ STIX 2.1
                                   </span>
                                 </div>
@@ -1016,12 +1005,12 @@ export function TechniqueSlideOver() {
                                     <span className="text-attack mr-1.5">[{proc.attack_id}]</span>
                                     {proc.name}
                                   </span>
-                                  <span className="text-[10px] uppercase text-bone-500">
+                                  <span className="text-xs uppercase text-bone-500">
                                     {proc.type}
                                   </span>
                                 </div>
 
-                                <div className={cn('text-bone-300 leading-relaxed font-sans', !isProcExpanded && 'line-clamp-2')}>
+                                <div className={cn('text-sm text-bone-300 leading-relaxed font-sans', !isProcExpanded && 'line-clamp-2')}>
                                   {renderStixText(t(cleanText)).content}
                                 </div>
 
@@ -1033,7 +1022,7 @@ export function TechniqueSlideOver() {
                                       [proc.attack_id]: !prev[proc.attack_id],
                                     }))
                                   }
-                                  className="font-mono text-[10px] text-bone-400 hover:text-bone-100 inline-flex items-center gap-1"
+                                  className="font-mono text-xs text-bone-400 hover:text-bone-100 inline-flex items-center gap-1"
                                 >
                                   {isProcExpanded ? (
                                     <>
@@ -1057,9 +1046,9 @@ export function TechniqueSlideOver() {
                   {/* =========================================================
                       04. TẦM NHÌN CỦA PHÒNG THỦ (SƠ ĐỒ ĐƯỜNG CHÂN TRỜI THẬT)
                      ========================================================= */}
-                  <section id="sec-04" data-dossier-sec className="space-y-4 pt-4 border-t border-line">
+                  <section id="sec-04" className="space-y-4 pt-4 border-t border-line">
                     <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
-                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
+                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
                         MỤC 04 // TẦM NHÌN CỦA PHÒNG THỦ
                       </span>
                       <h2 className="font-display text-xl font-bold text-bone-100">
@@ -1198,11 +1187,14 @@ export function TechniqueSlideOver() {
                       </svg>
 
                       {/* Lời giải thích riêng cho từng kỹ thuật cụ thể */}
-                      <div className="text-xs text-bone-300 font-sans leading-relaxed pt-1">
+                      <div className="text-sm text-bone-300 font-sans leading-relaxed pt-1">
                         <strong>❖ Nhận định thực chiến cho {detail.attack_id}: </strong>
                         <span>{tacticalInsight}</span>
                       </div>
                     </div>
+                  </section>
+                      </div>
+                    )}
                   </section>
 
                   {/* =========================================================
@@ -1210,7 +1202,7 @@ export function TechniqueSlideOver() {
                      ========================================================= */}
                   <section id="sec-05" data-dossier-sec className="space-y-4 pt-4 border-t border-line">
                     <div className="border-l-2 border-[#6FCFB2] pl-3 space-y-1">
-                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
+                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
                         MỤC 05 // CHIẾN LƯỢC PHÁT HIỆN
                       </span>
                       <h2 className="font-display text-xl font-bold text-bone-100">
@@ -1218,7 +1210,7 @@ export function TechniqueSlideOver() {
                       </h2>
                     </div>
 
-                    <div className="font-mono text-[10px] text-bone-400">
+                    <div className="font-mono text-xs text-bone-400">
                       QUY ƯỚC: DET = Detection Strategy · AN = Analytic · DC = Data Component
                     </div>
 
@@ -1257,7 +1249,7 @@ export function TechniqueSlideOver() {
                                       <span className="text-bone-200">{an.name}</span>
                                       <div className="flex gap-1 ml-auto">
                                         {an.platforms.map((p) => (
-                                          <span key={p} className="text-[9px] text-bone-500 border border-line px-1">
+                                          <span key={p} className="text-xs text-bone-500 border border-line px-1">
                                             {p}
                                           </span>
                                         ))}
@@ -1265,7 +1257,7 @@ export function TechniqueSlideOver() {
                                     </div>
 
                                     {/* Mô tả cắt 2 dòng + mở rộng */}
-                                    <div className="pl-5 text-bone-400 font-sans text-xs">
+                                    <div className="pl-5 text-bone-400 font-sans text-sm">
                                       <div className={cn('leading-relaxed', !isAnExpanded && 'line-clamp-2')}>
                                         {renderStixText(t(an.description)).content}
                                       </div>
@@ -1277,7 +1269,7 @@ export function TechniqueSlideOver() {
                                             [an.attack_id]: !prev[an.attack_id],
                                           }))
                                         }
-                                        className="font-mono text-[10px] text-attack hover:underline mt-1"
+                                        className="font-mono text-xs text-attack hover:underline mt-1"
                                       >
                                         {isAnExpanded ? '[-] Thu gọn mô tả' : '[+] Mở rộng mô tả'}
                                       </button>
@@ -1287,13 +1279,13 @@ export function TechniqueSlideOver() {
                                     {an.log_sources.length > 0 && (
                                       <div className="pl-6 border-l border-line/60 ml-5 space-y-1 pt-1">
                                         {an.log_sources.map((ls, idx) => (
-                                          <div key={`${ls.name}-${idx}`} className="flex items-center gap-2 text-[11px] text-bone-300">
+                                          <div key={`${ls.name}-${idx}`} className="flex items-center gap-2 text-[13px] text-bone-300">
                                             <span className="text-bone-500 font-bold">└──</span>
                                             <span className="text-defend font-bold">
                                               [{ls.data_component?.attack_id || 'DC'}]
                                             </span>
                                             <span>{ls.data_component?.name || ls.name}</span>
-                                            {ls.channel && <span className="text-bone-500 text-[10px]">({ls.channel})</span>}
+                                            {ls.channel && <span className="text-bone-500 text-xs">({ls.channel})</span>}
                                           </div>
                                         ))}
                                       </div>
@@ -1314,7 +1306,7 @@ export function TechniqueSlideOver() {
                           <FileCode2 className="h-4 w-4" />
                           <span>LUẬT PHÁT HIỆN SIGMAHQ CHÍNH THỨC ({techSigmaData?.rules.length || 0})</span>
                         </div>
-                        <span className="font-mono text-[10px] text-bone-500">
+                        <span className="font-mono text-xs text-bone-500">
                           CHUẨN MỞ ĐỘC LẬP SIEM
                         </span>
                       </div>
@@ -1326,7 +1318,7 @@ export function TechniqueSlideOver() {
                           ))}
                         </div>
                       ) : (
-                        <div className="p-3.5 border border-line/40 rounded-xs bg-surface font-mono text-[11px] text-bone-400 italic">
+                        <div className="p-3.5 border border-line/40 rounded-xs bg-surface font-mono text-[13px] text-bone-400 italic">
                           CHƯA CÓ LUẬT SIGMAHQ BIÊN SOẠN RIÊNG CHO KỸ THUẬT NÀY · DÙNG CHỮ KÝ AN/DC THEO MÔ HÌNH TRÊN.
                         </div>
                       )}
@@ -1338,7 +1330,7 @@ export function TechniqueSlideOver() {
                      ========================================================= */}
                   <section id="sec-06" data-dossier-sec className="space-y-4 pt-4 border-t border-line">
                     <div className="border-l-2 border-[#6FCFB2] pl-3 space-y-1">
-                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
+                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
                         MỤC 06 // BIỆN PHÁP GIẢM THIỂU
                       </span>
                       <h2 className="font-display text-xl font-bold text-bone-100">
@@ -1356,14 +1348,14 @@ export function TechniqueSlideOver() {
                             <span>
                               ❖ Kế thừa chính sách từ kỹ thuật cha: <strong>[{detail.parent.attack_id} {detail.parent.name}]</strong>
                             </span>
-                            <span className="font-mono text-[9px] border border-defend/40 px-1.5 py-0.2 rounded-xs">
+                            <span className="font-mono text-xs border border-defend/40 px-1.5 py-0.2 rounded-xs">
                               KẾ THỪA
                             </span>
                           </div>
                         )}
                       </div>
                     ) : (
-                      <div className="divide-y divide-line border border-line font-sans text-xs">
+                      <div className="divide-y divide-line border border-line font-sans text-sm">
                         {detail.mitigations.map((m) => {
                           const isMitExpanded = expandedMitigations[m.attack_id]
                           const actionVi = m.action_vi || m.description || `Áp dụng biện pháp ${m.name} theo khuyến nghị MITRE.`
@@ -1377,11 +1369,11 @@ export function TechniqueSlideOver() {
                                   <span>{m.name}</span>
                                 </span>
                                 {m.is_auto ? (
-                                  <span className="font-mono text-[9px] text-caution border border-caution/50 bg-caution/10 px-1.5 py-0.5 rounded-xs font-bold">
+                                  <span className="font-mono text-xs text-caution border border-caution/50 bg-caution/10 px-1.5 py-0.5 rounded-xs font-bold">
                                     BẢN DỊCH TỰ ĐỘNG
                                   </span>
                                 ) : (
-                                  <span className="font-mono text-[9px] text-defend border border-defend/50 bg-defend/10 px-1.5 py-0.5 rounded-xs font-bold">
+                                  <span className="font-mono text-xs text-defend border border-defend/50 bg-defend/10 px-1.5 py-0.5 rounded-xs font-bold">
                                     BẢN DUYỆT VI
                                   </span>
                                 )}
@@ -1402,7 +1394,7 @@ export function TechniqueSlideOver() {
                                       [m.attack_id]: !prev[m.attack_id],
                                     }))
                                   }
-                                  className="font-mono text-[10px] text-bone-400 hover:text-bone-100 inline-flex items-center gap-1"
+                                  className="font-mono text-xs text-bone-400 hover:text-bone-100 inline-flex items-center gap-1"
                                 >
                                   {isMitExpanded ? (
                                     <>
@@ -1418,7 +1410,7 @@ export function TechniqueSlideOver() {
                                 </button>
 
                                 {isMitExpanded && (
-                                  <div className="mt-2 p-2.5 bg-surface border border-line text-[11px] text-bone-300 font-sans leading-relaxed">
+                                  <div className="mt-2 p-2.5 bg-surface border border-line text-[13px] text-bone-300 font-sans leading-relaxed">
                                     {renderStixText(m.description).content}
                                   </div>
                                 )}
@@ -1435,7 +1427,7 @@ export function TechniqueSlideOver() {
                      ========================================================= */}
                   <section id="sec-07" data-dossier-sec className="space-y-4 pt-4 border-t border-line">
                     <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
-                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
+                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
                         MỤC 07 // TÀI LIỆU GỐC STIX 2.1
                       </span>
                       <h2 className="font-display text-xl font-bold text-bone-100">
@@ -1456,11 +1448,11 @@ export function TechniqueSlideOver() {
                      ========================================================= */}
                   <section id="sec-08" data-dossier-sec className="space-y-4 pt-4 border-t border-line pb-12">
                     <div className="border-l-2 border-[#FF5A36] pl-3 space-y-1">
-                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
+                      <span className="border border-[#FF5A36] text-[#FF5A36] bg-[#FF5A36]/10 px-2 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-[0_0_6px_rgba(255,90,54,0.2)]">
                         MỤC 08 // GHI NHỚ &amp; ÔN TẬP
                       </span>
                       <h2 className="font-display text-xl font-bold text-bone-100">
-                        Tự Kiểm tra Tức thì &amp; Ghi chú Phân tích
+                        Tổng kết Tri thức &amp; Ghi chú Phân tích
                       </h2>
                     </div>
 
@@ -1482,7 +1474,7 @@ export function TechniqueSlideOver() {
                             })
                           }
                           className={cn(
-                            'font-mono text-[11px] px-2.5 py-1 rounded-xs border transition-colors flex items-center gap-1.5',
+                            'font-mono text-[13px] px-2.5 py-1 rounded-xs border transition-colors flex items-center gap-1.5',
                             existingBookmark
                               ? 'border-signal-amber bg-signal-amber/15 text-signal-amber font-bold'
                               : 'border-line text-bone-400 hover:text-bone-100 hover:border-line-strong',
@@ -1493,11 +1485,11 @@ export function TechniqueSlideOver() {
                         </button>
                       </div>
 
-                      <p className="text-xs text-bone-300 leading-relaxed">
+                      <p className="text-sm text-bone-300 leading-relaxed">
                         Kỹ thuật <strong className="text-bone-100 font-mono">{detail.attack_id}</strong> đòi hỏi sự phối hợp chặt chẽ giữa cảm biến <KnowledgeHovercard termKey="EDR">EDR</KnowledgeHovercard> trên thiết bị đầu cuối và hệ thống lưu trữ tập trung <KnowledgeHovercard termKey="SIEM">SIEM</KnowledgeHovercard>. Chú ý phát hiện thủ đoạn <KnowledgeHovercard termKey="LotL">Living off the Land (LotL)</KnowledgeHovercard> bằng cách theo dõi bất thường <KnowledgeHovercard termKey="Parent-Child">cặp tiến trình cha–con</KnowledgeHovercard> và các cờ tham số dòng lệnh bất thường.
                       </p>
 
-                      <div className="pt-2 flex flex-wrap items-center gap-2 text-[11px] font-mono border-t border-line/50">
+                      <div className="pt-2 flex flex-wrap items-center gap-2 text-[13px] font-mono border-t border-line/50">
                         <span className="text-bone-500">Tra cứu nhanh:</span>
                         <KnowledgeHovercard termKey="Sigma">#SigmaRule</KnowledgeHovercard>
                         <span className="text-bone-600">·</span>

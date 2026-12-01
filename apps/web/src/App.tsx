@@ -13,17 +13,14 @@ const MatrixPage = lazy(() =>
 const CasesPage = lazy(() =>
   import('@/pages/CasesPage').then((m) => ({ default: m.CasesPage })),
 )
-const AgentPlannerPage = lazy(() =>
-  import('@/pages/AgentPlannerPage').then((m) => ({ default: m.AgentPlannerPage })),
+const CoverageHubPage = lazy(() =>
+  import('@/pages/CoverageHubPage').then((m) => ({ default: m.CoverageHubPage })),
 )
 const RuleExplorerPage = lazy(() =>
   import('@/pages/RuleExplorerPage').then((m) => ({ default: m.RuleExplorerPage })),
 )
 const LearnPage = lazy(() =>
   import('@/pages/LearnPage').then((m) => ({ default: m.LearnPage })),
-)
-const CoveragePage = lazy(() =>
-  import('@/pages/CoveragePage').then((m) => ({ default: m.CoveragePage })),
 )
 const ExplorerPage = lazy(() =>
   import('@/pages/ExplorerPage').then((m) => ({ default: m.ExplorerPage })),
@@ -92,10 +89,10 @@ export function App() {
                 <Route path="/" element={<DashboardPage />} />
                 <Route path="/matrix" element={<MatrixPage />} />
                 <Route path="/cases" element={<CasesPage />} />
-                <Route path="/agent" element={<AgentPlannerPage />} />
+                <Route path="/agent" element={<CoverageHubPage />} />
                 <Route path="/rules" element={<RuleExplorerPage />} />
                 <Route path="/learn" element={<LearnPage />} />
-                <Route path="/coverage" element={<CoveragePage />} />
+                <Route path="/coverage" element={<Navigate to="/agent?tab=rules" replace />} />
                 <Route path="/explorer" element={<ExplorerPage />} />
                 <Route path="/whats-new" element={<WhatsNewPage />} />
                 <Route path="/admin" element={<AdminPage />} />

@@ -267,7 +267,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
       {/* 1. KHỐI TIÊU ĐỀ CASE ĐANG CHỌN (1 dòng Mono + Tiêu đề Serif + Segmented Control) */}
       <div className="border-b border-line pb-6 space-y-3">
         {/* Dòng metadata 1 dòng mono */}
-        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-bone-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[13px] uppercase tracking-wider text-bone-500">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-attack font-bold">
               {caseDetail.entity?.attack_id ?? caseDetail.source_type}
@@ -294,7 +294,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
               className="text-bone-400 hover:text-bone-100 underline decoration-line hover:decoration-bone-300 inline-flex items-center gap-1 transition-colors"
             >
               <span>Xuất PNG</span>
-              <span className="text-[10px]">↗</span>
+              <span className="text-xs">↗</span>
             </button>
             <button
               type="button"
@@ -302,7 +302,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
               className="text-bone-400 hover:text-bone-100 underline decoration-line hover:decoration-bone-300 inline-flex items-center gap-1 transition-colors"
             >
               <span>Navigator Layer</span>
-              <span className="text-[10px]">↗</span>
+              <span className="text-xs">↗</span>
             </button>
           </div>
         </div>
@@ -377,7 +377,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
         <div className="xl:col-span-7 xl:sticky xl:top-20 space-y-4">
           <div className="border border-line bg-ink-950 rounded-xs overflow-hidden relative">
             {/* Thước Tactic (Sticky trên cùng của stage) */}
-            <div className="border-b border-line px-4 py-2 flex items-center gap-3 overflow-x-auto select-none bg-ink-900/60 font-mono text-[10px] tracking-widest text-bone-500">
+            <div className="border-b border-line px-4 py-2 flex items-center gap-3 overflow-x-auto select-none bg-ink-900/60 font-mono text-xs tracking-widest text-bone-500">
               <span className="text-bone-600 font-bold shrink-0">TACTIC RULER //</span>
               {steps.map((s, idx) => {
                 const isActive = idx === activeIndex
@@ -425,10 +425,10 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                 </svg>
 
                 {/* Dấu toạ độ góc + */}
-                <div className="absolute top-2 left-2 font-mono text-[10px] text-bone-500 pointer-events-none">+</div>
-                <div className="absolute top-2 right-2 font-mono text-[10px] text-bone-500 pointer-events-none">+</div>
-                <div className="absolute bottom-2 left-2 font-mono text-[10px] text-bone-500 pointer-events-none">+</div>
-                <div className="absolute bottom-2 right-2 font-mono text-[10px] text-bone-500 pointer-events-none">+</div>
+                <div className="absolute top-2 left-2 font-mono text-xs text-bone-500 pointer-events-none">+</div>
+                <div className="absolute top-2 right-2 font-mono text-xs text-bone-500 pointer-events-none">+</div>
+                <div className="absolute bottom-2 left-2 font-mono text-xs text-bone-500 pointer-events-none">+</div>
+                <div className="absolute bottom-2 right-2 font-mono text-xs text-bone-500 pointer-events-none">+</div>
 
                 {/* Tuyến đường SVG Orthogonal Subway Route với viewBox tính toán động */}
                 <svg
@@ -660,7 +660,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                 </button>
 
                 {/* Tốc độ phát */}
-                <div className="ml-2 flex items-center border border-line rounded-xs text-[10px] overflow-hidden">
+                <div className="ml-2 flex items-center border border-line rounded-xs text-xs overflow-hidden">
                   {([0.5, 1, 2] as const).map((s) => (
                     <button
                       key={s}
@@ -721,7 +721,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                           />
                           <span
                             className={cn(
-                              'absolute -bottom-4 font-mono text-[9px] transition-colors',
+                              'absolute -bottom-4 font-mono text-xs transition-colors',
                               isCurrent ? 'text-bone-100 font-bold' : 'text-bone-500',
                             )}
                           >
@@ -791,7 +791,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                 <button
                   type="button"
                   onClick={() => toggleSection('01')}
-                  className="font-mono text-[10px] text-bone-500 hover:text-bone-200"
+                  className="font-mono text-xs text-bone-500 hover:text-bone-200"
                 >
                   {isSectionOpen('01') ? '[ THU GỌN ]' : '[ MỞ RỘNG ]'}
                 </button>
@@ -817,7 +817,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                 <button
                   type="button"
                   onClick={() => toggleSection('02')}
-                  className="font-mono text-[10px] text-bone-500 hover:text-bone-200"
+                  className="font-mono text-xs text-bone-500 hover:text-bone-200"
                 >
                   {isSectionOpen('02') ? '[ THU GỌN ]' : '[ MỞ RỘNG ]'}
                 </button>
@@ -841,14 +841,14 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                   <span className="font-mono text-xs font-bold uppercase tracking-wider text-defend">
                     03 CÁCH PHÁT HIỆN // DETECTION STRATEGY
                   </span>
-                  <span className="font-mono text-[10px] text-bone-500">
+                  <span className="font-mono text-xs text-bone-500">
                     ({activeStep.detection_strategies.length})
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => toggleSection('03')}
-                  className="font-mono text-[10px] text-bone-500 hover:text-bone-200"
+                  className="font-mono text-xs text-bone-500 hover:text-bone-200"
                 >
                   {isSectionOpen('03') ? '[ THU GỌN ]' : '[ MỞ RỘNG ]'}
                 </button>
@@ -873,7 +873,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                             onClick={() =>
                               openTechnique(activeStep.attack_id, caseDetail.domain as AttackDomain)
                             }
-                            className="font-mono text-[10px] text-defend hover:underline shrink-0"
+                            className="font-mono text-xs text-defend hover:underline shrink-0"
                           >
                             Toàn bộ cây DET →
                           </button>
@@ -885,7 +885,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                             const isExpanded = expandedAnalytics[an.attack_id]
                             return (
                               <div key={an.attack_id} className="space-y-1">
-                                <div className="text-[11px] text-bone-200">
+                                <div className="text-[13px] text-bone-200">
                                   <span className="font-mono font-bold text-bone-300 mr-1.5">
                                     {an.attack_id}:
                                   </span>
@@ -894,7 +894,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                                     <button
                                       type="button"
                                       onClick={() => toggleAnalytic(an.attack_id)}
-                                      className="font-mono text-[10px] text-defend ml-1.5 hover:underline"
+                                      className="font-mono text-xs text-defend ml-1.5 hover:underline"
                                     >
                                       {isExpanded ? '[gọn]' : '[mở rộng]'}
                                     </button>
@@ -907,7 +907,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                                     {an.log_sources.map((ls, lIdx) => (
                                       <span
                                         key={`${an.attack_id}-${lIdx}`}
-                                        className="font-mono text-[10px] text-defend border border-defend/30 bg-defend-muted/15 px-1.5 py-0.5 rounded-xs"
+                                        className="font-mono text-xs text-defend border border-defend/30 bg-defend-muted/15 px-1.5 py-0.5 rounded-xs"
                                       >
                                         [ {ls.data_component_id ? `${ls.data_component_id} ` : ''}{ls.data_component_name ?? ls.name} ]
                                       </span>
@@ -938,7 +938,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                 <button
                   type="button"
                   onClick={() => toggleSection('04')}
-                  className="font-mono text-[10px] text-bone-500 hover:text-bone-200"
+                  className="font-mono text-xs text-bone-500 hover:text-bone-200"
                 >
                   {isSectionOpen('04') ? '[ THU GỌN ]' : '[ MỞ RỘNG ]'}
                 </button>
@@ -957,7 +957,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                           <span>{m.attack_id}</span>
                           <span className="text-bone-200 font-sans font-medium">— {m.name}</span>
                         </div>
-                        <p className="text-[11px] text-bone-300 leading-relaxed font-sans">
+                        <p className="text-[13px] text-bone-300 leading-relaxed font-sans">
                           {m.description}
                         </p>
                       </div>
@@ -981,7 +981,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
                   <button
                     type="button"
                     onClick={() => toggleSection('05')}
-                    className="font-mono text-[10px] text-bone-500 hover:text-bone-200"
+                    className="font-mono text-xs text-bone-500 hover:text-bone-200"
                   >
                     {isSectionOpen('05') ? '[ THU GỌN ]' : '[ MỞ RỘNG ]'}
                   </button>
@@ -989,8 +989,8 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
 
                 {isSectionOpen('05') && (
                   <div className="space-y-2.5 pt-1">
-                    <div className="border border-line bg-ink-950/80 p-3 rounded-xs text-[11px] leading-relaxed text-bone-300 font-sans">
-                      <div className="font-mono text-[10px] text-bone-500 uppercase tracking-widest mb-1.5">
+                    <div className="border border-line bg-ink-950/80 p-3 rounded-xs text-[13px] leading-relaxed text-bone-300 font-sans">
+                      <div className="font-mono text-xs text-bone-500 uppercase tracking-widest mb-1.5">
                         NGUYÊN VĂN PROCEDURE STIX 2.1:
                       </div>
                       {parsedProcedure.content}
@@ -998,7 +998,7 @@ export function AttackChainPlayer({ caseDetail }: AttackChainPlayerProps) {
 
                     {/* Danh mục tài liệu tham khảo (Citations References) */}
                     {parsedProcedure.citations.length > 0 && (
-                      <div className="border-t border-line/50 pt-2 space-y-1 font-mono text-[10px] text-bone-400">
+                      <div className="border-t border-line/50 pt-2 space-y-1 font-mono text-xs text-bone-400">
                         <div className="text-bone-500 uppercase font-semibold">Tài liệu trích dẫn:</div>
                         {parsedProcedure.citations.map((c) => (
                           <div key={c.index} className="flex items-start gap-1.5">

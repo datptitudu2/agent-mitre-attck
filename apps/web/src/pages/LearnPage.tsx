@@ -110,9 +110,9 @@ function VersionEvolutionSlider() {
         </div>
 
         <div className="md:col-span-4 p-4 rounded-xl border border-bone-300/80 dark:border-bone-800 bg-bone-200/40 dark:bg-bone-900/40 font-mono text-xs space-y-2 text-center">
-          <span className="text-bone-500 text-[10px] uppercase font-bold">Số lượng Tactics</span>
+          <span className="text-bone-500 text-xs uppercase font-bold">Số lượng Tactics</span>
           <div className="text-3xl font-bold text-signal-amber">{active.tacticCount} Cột</div>
-          <div className="text-[11px] text-bone-600 dark:text-bone-400">
+          <div className="text-[13px] text-bone-600 dark:text-bone-400">
             {active.splitTactic
               ? 'Đã tách đôi: Stealth (TA0005) & Defense Impairment (TA0112)'
               : 'Enterprise 14 Tactics truyền thống'}
@@ -160,8 +160,8 @@ const CURRICULUM_MODULES = [
     desc: 'Đánh giá độ bền của luật trước các kỹ thuật đổi tên file, làm mờ lệnh (obfuscation) và Living off the Land. Giảm thiểu báo động giả và liên kết kiểm thử với Atomic Red Team.',
     readTime: '15 phút đọc',
     topics: ['Thang đo Summiting the Pyramid (David Bianco)', 'Kỹ thuật phát hiện hành vi kháng bypass', 'Kiểm thử độ nhạy với Atomic Red Team'],
-    link: '/coverage',
-    actionText: 'Mở Coverage Lab',
+    link: '/agent?tab=rules',
+    actionText: 'Mở Độ phủ Luật',
     icon: ShieldCheck,
   },
 ]
@@ -230,7 +230,7 @@ export function LearnPage() {
                   </p>
 
                   <div className="pt-2 border-t border-bone-200 dark:border-bone-800/80 space-y-1">
-                    <span className="font-mono text-[10px] uppercase font-bold text-bone-500">
+                    <span className="font-mono text-xs uppercase font-bold text-bone-500">
                       Chủ đề bao quát:
                     </span>
                     <ul className="text-xs font-mono text-bone-700 dark:text-bone-300 space-y-0.5">

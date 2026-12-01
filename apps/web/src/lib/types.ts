@@ -577,4 +577,78 @@ export interface HovercardTerm {
   example: string
 }
 
+export interface PlaybookBehaviorVariant {
+  name: string
+  how_vi: string
+  prerequisites_vi: string
+  platforms: string[]
+}
+
+export interface PlaybookArtifactItem {
+  variant: string
+  kind: 'process' | 'file' | 'registry' | 'network' | 'log' | 'memory' | string
+  detail_vi: string
+}
+
+export interface PlaybookBaselineRow {
+  context_vi: string
+  normal_vi: string
+  anomalous_vi: string
+}
+
+export interface PlaybookTelemetryCollect {
+  source: string
+  event: string
+  fields: string[]
+  enable_vi: string
+  volume: 'low' | 'medium' | 'high' | string
+  why_vi: string
+}
+
+export interface PlaybookTelemetrySkip {
+  source: string
+  reason_vi: string
+}
+
+export interface PlaybookDetectionLogic {
+  name: string
+  logic_vi: string
+  fp_vi: string
+  tuning_vi: string
+}
+
+export interface PlaybookMitigationItem {
+  control: string
+  mitre_id: string
+  config_vi: string
+  applies_to: string
+  side_effect_vi: string
+}
+
+export interface TechniquePlaybook {
+  attack_id: string
+  technique_name: string
+  summary_vi: string
+  review_status: 'draft' | 'reviewed'
+  behavior: { variants: PlaybookBehaviorVariant[] }
+  artifacts: { items: PlaybookArtifactItem[]; baseline: PlaybookBaselineRow[] }
+  telemetry: { collect: PlaybookTelemetryCollect[]; skip: PlaybookTelemetrySkip[] }
+  detection: { logic: PlaybookDetectionLogic[] }
+  mitigation: { items: PlaybookMitigationItem[] }
+  updated_at?: string
+}
+
+export interface PlaybookCaseLink {
+  slug: string
+  title: string
+  step_number: number
+  step_title: string
+}
+
+export interface PlaybookResponse {
+  playbook: TechniquePlaybook | null
+  case_links: PlaybookCaseLink[]
+}
+
+
 

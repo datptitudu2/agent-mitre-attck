@@ -714,36 +714,36 @@ export function DefensePolyhedronCanvas() {
       className="relative w-full h-[400px] sm:h-[460px] lg:h-[500px] border-2 border-line bg-surface rounded-xs overflow-hidden flex items-center justify-center select-none shadow-md transition-colors"
     >
       {/* 4 Architectural Drafting Registration Marks */}
-      <div className="hidden sm:block absolute top-2.5 left-3 font-mono text-[9px] text-bone-500 uppercase tracking-widest pointer-events-none">
+      <div className="hidden sm:block absolute top-2.5 left-3 font-mono text-xs text-bone-500 uppercase tracking-widest pointer-events-none">
         ┌ MISSION // ATT&amp;CK-3D-CORE
       </div>
-      <div className="absolute top-2.5 right-3 font-mono text-[9px] text-bone-500 uppercase tracking-widest pointer-events-none">
+      <div className="absolute top-2.5 right-3 font-mono text-xs text-bone-500 uppercase tracking-widest pointer-events-none">
         GRID: 15-TAC ┐
       </div>
-      <div className="hidden sm:block absolute bottom-2.5 left-3 font-mono text-[9px] text-bone-500 uppercase tracking-widest pointer-events-none">
+      <div className="hidden sm:block absolute bottom-2.5 left-3 font-mono text-xs text-bone-500 uppercase tracking-widest pointer-events-none">
         └ CORE: VOLUMETRIC DEFENSE LATTICE
       </div>
-      <div className="hidden sm:block absolute bottom-2.5 right-3 font-mono text-[9px] text-bone-500 uppercase tracking-widest pointer-events-none">
+      <div className="hidden sm:block absolute bottom-2.5 right-3 font-mono text-xs text-bone-500 uppercase tracking-widest pointer-events-none">
         LIVE STIX 2.1 ┘
       </div>
 
       {/* Floating Tactical Status Chips (Top Left / Right) */}
       <div className="absolute top-8 left-4 z-10 flex flex-col gap-1.5 pointer-events-none">
-        <span className="font-mono text-[10px] uppercase font-bold text-attack px-2.5 py-1 border border-attack/50 bg-surface/90 rounded-xs backdrop-blur-md inline-flex items-center gap-1.5 w-fit shadow-sm">
+        <span className="font-mono text-xs uppercase font-bold text-attack px-2.5 py-1 border border-attack/50 bg-surface/90 rounded-xs backdrop-blur-md inline-flex items-center gap-1.5 w-fit shadow-sm">
           <span className="h-2 w-2 rounded-full bg-attack animate-ping" />
           <span>ADVERSARY VECTOR</span>
         </span>
-        <span className="font-mono text-[9px] text-bone-400 px-2 py-0.5 border border-line bg-surface/80 rounded-xs backdrop-blur-md w-fit">
+        <span className="font-mono text-xs text-bone-400 px-2 py-0.5 border border-line bg-surface/80 rounded-xs backdrop-blur-md w-fit">
           15 TACTICS · T1000+
         </span>
       </div>
 
       <div className="absolute top-8 right-4 z-10 flex flex-col items-end gap-1.5 pointer-events-none">
-        <span className="font-mono text-[10px] uppercase font-bold text-defend px-2.5 py-1 border border-defend/50 bg-surface/90 rounded-xs backdrop-blur-md inline-flex items-center gap-1.5 w-fit shadow-sm">
+        <span className="font-mono text-xs uppercase font-bold text-defend px-2.5 py-1 border border-defend/50 bg-surface/90 rounded-xs backdrop-blur-md inline-flex items-center gap-1.5 w-fit shadow-sm">
           <span className="h-2 w-2 rounded-full bg-defend" />
           <span>DETECTION SPHERE</span>
         </span>
-        <span className="font-mono text-[9px] text-bone-400 px-2 py-0.5 border border-line bg-surface/80 rounded-xs backdrop-blur-md w-fit">
+        <span className="font-mono text-xs text-bone-400 px-2 py-0.5 border border-line bg-surface/80 rounded-xs backdrop-blur-md w-fit">
           DET → AN → DC
         </span>
       </div>
@@ -755,17 +755,17 @@ export function DefensePolyhedronCanvas() {
             <span>❖</span>
             <span>{activeNode.label}</span>
           </div>
-          <div className="text-[10px] text-bone-300 font-sans text-center">
+          <div className="text-xs text-bone-300 font-sans text-center">
             {activeNode.sub}
           </div>
         </div>
       )}
 
       {/* Hint to interact */}
-      <div className="hidden sm:block absolute bottom-3 left-1/2 -translate-x-1/2 font-mono text-[9px] text-bone-500 uppercase tracking-widest pointer-events-none opacity-70">
+      <div className="hidden sm:block absolute bottom-3 left-1/2 -translate-x-1/2 font-mono text-xs text-bone-500 uppercase tracking-widest pointer-events-none opacity-70">
         [ KÉO ĐỂ XOAY 3D · DI CHUỘT ĐỂ KHÁM PHÁ MẠNG LƯỚI ]
       </div>
-      <div className="sm:hidden absolute bottom-2 left-1/2 -translate-x-1/2 font-mono text-[8px] text-bone-500 uppercase tracking-wider pointer-events-none opacity-60">
+      <div className="sm:hidden absolute bottom-2 left-1/2 -translate-x-1/2 font-mono text-xs text-bone-500 uppercase tracking-wider pointer-events-none opacity-60">
         [ CHẠM &amp; VUỐT ĐỂ XOAY 3D ]
       </div>
 

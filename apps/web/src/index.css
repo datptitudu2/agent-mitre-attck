@@ -4,6 +4,10 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    font-size: 106.25%;
+  }
+
   :root,
   .dark {
     color-scheme: dark;

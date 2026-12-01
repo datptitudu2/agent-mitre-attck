@@ -41,7 +41,7 @@ export function SigmaRuleViewer({ rule, compact = false }: SigmaRuleViewerProps)
         } border-b border-bone-200 dark:border-bone-800 bg-bone-200/40 dark:bg-bone-900/40 flex flex-wrap items-start justify-between gap-3`}
       >
         <div className="space-y-1 grow">
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[13px]">
             <span
               className={`px-2 py-0.5 rounded-xs font-bold uppercase tracking-wider border ${levelColor}`}
             >
@@ -66,7 +66,7 @@ export function SigmaRuleViewer({ rule, compact = false }: SigmaRuleViewerProps)
 
         {/* Action buttons */}
         <div className="flex items-center gap-2 shrink-0">
-          <div className="inline-flex rounded-lg border border-bone-300 dark:border-bone-700 p-0.5 bg-bone-200/60 dark:bg-bone-900/60 font-mono text-[11px]">
+          <div className="inline-flex rounded-lg border border-bone-300 dark:border-bone-700 p-0.5 bg-bone-200/60 dark:bg-bone-900/60 font-mono text-[13px]">
             <button
               type="button"
               onClick={() => setActiveTab('visual')}
@@ -94,7 +94,7 @@ export function SigmaRuleViewer({ rule, compact = false }: SigmaRuleViewerProps)
           <button
             type="button"
             onClick={() => void copyYaml()}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-bone-300 dark:border-bone-700 font-mono text-[11px] text-bone-700 dark:text-bone-300 hover:bg-bone-200 dark:hover:bg-bone-800 transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-bone-300 dark:border-bone-700 font-mono text-[13px] text-bone-700 dark:text-bone-300 hover:bg-bone-200 dark:hover:bg-bone-800 transition-colors"
             title="Sao chép toàn văn luật Sigma"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
@@ -113,7 +113,7 @@ export function SigmaRuleViewer({ rule, compact = false }: SigmaRuleViewerProps)
           <div className="space-y-4 font-mono text-xs">
             {/* Logic Box */}
             <div className="rounded-lg border border-bone-300/80 dark:border-bone-800/80 bg-bone-50/50 dark:bg-black/40 p-3.5 space-y-3">
-              <div className="flex items-center gap-1.5 text-signal-amber font-bold text-[11px] uppercase tracking-wider">
+              <div className="flex items-center gap-1.5 text-signal-amber font-bold text-[13px] uppercase tracking-wider">
                 <Filter className="h-3.5 w-3.5" />
                 <span>Điều kiện Phát hiện (Detection Tree)</span>
               </div>
@@ -126,7 +126,7 @@ export function SigmaRuleViewer({ rule, compact = false }: SigmaRuleViewerProps)
                       key={selKey}
                       className="p-2.5 rounded border border-bone-200 dark:border-bone-800 bg-bone-100/40 dark:bg-bone-900/30 space-y-1.5"
                     >
-                      <div className="text-bone-500 text-[10px] uppercase font-bold">
+                      <div className="text-bone-500 text-xs uppercase font-bold">
                         Nhánh lọc: {selKey}
                       </div>
                       <pre className="text-bone-800 dark:text-bone-200 text-xs overflow-x-auto">
@@ -138,7 +138,7 @@ export function SigmaRuleViewer({ rule, compact = false }: SigmaRuleViewerProps)
 
                 {rule.detection.condition && (
                   <div className="pt-2 border-t border-bone-200 dark:border-bone-800 flex items-center gap-2">
-                    <span className="text-bone-500 text-[11px] uppercase font-bold">
+                    <span className="text-bone-500 text-[13px] uppercase font-bold">
                       Công thức gộp:
                     </span>
                     <span className="px-2 py-0.5 rounded bg-signal-amber/15 text-signal-amber font-bold">
@@ -152,7 +152,7 @@ export function SigmaRuleViewer({ rule, compact = false }: SigmaRuleViewerProps)
             {/* False Positives & Hunting Notes */}
             {rule.falsepositives && rule.falsepositives.length > 0 && (
               <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 dark:bg-amber-500/10 p-3 space-y-1.5 font-sans">
-                <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-mono text-[11px] font-bold uppercase tracking-wider">
+                <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-mono text-[13px] font-bold uppercase tracking-wider">
                   <ShieldAlert className="h-3.5 w-3.5" />
                   <span>Dương tính giả có thể gặp (False Positives)</span>
                 </div>

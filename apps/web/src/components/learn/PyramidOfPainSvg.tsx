@@ -189,7 +189,7 @@ export function PyramidOfPainSvg() {
       {/* Header Sơ đồ */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-line pb-3.5 gap-2">
         <div>
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-attack font-bold">
+          <div className="inline-flex items-center gap-2 font-mono text-[13px] uppercase tracking-widest text-attack font-bold">
             <Zap className="h-3.5 w-3.5" />
             <span>SƠ ĐỒ LÝ THUYẾT NỀN TẢNG // DAVID BIANCO (2013)</span>
           </div>
@@ -363,7 +363,7 @@ export function PyramidOfPainSvg() {
             })}
           </svg>
 
-          <div className="font-mono text-[11px] text-bone-400 mt-2 flex items-center gap-2">
+          <div className="font-mono text-[13px] text-bone-400 mt-2 flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-attack animate-ping" />
             <span>[ BẤM VÀO TỪNG TẦNG ĐỂ XEM MỨC ĐỘ NỖI ĐAU CỦA ĐỐI THỦ ]</span>
           </div>
@@ -387,7 +387,7 @@ export function PyramidOfPainSvg() {
               >
                 <span>TẦNG {activeTier.id} // {activeTier.painLevel.toUpperCase()}</span>
               </span>
-              <span className="font-mono text-[11px] text-bone-400">
+              <span className="font-mono text-[13px] text-bone-400">
                 {activeTier.painVi}
               </span>
             </div>
@@ -401,7 +401,7 @@ export function PyramidOfPainSvg() {
 
             {/* Tác động đến Kẻ tấn công (Nỗi đau) */}
             <div className="space-y-1">
-              <div className="font-mono text-[10px] uppercase font-bold text-attack tracking-wider">
+              <div className="font-mono text-xs uppercase font-bold text-attack tracking-wider">
                 ▼ Tác động tới Kẻ tấn công (Adversary Cost):
               </div>
               <p className="text-xs text-bone-200 leading-relaxed font-sans">
@@ -411,7 +411,7 @@ export function PyramidOfPainSvg() {
 
             {/* Trọng tâm Phòng thủ của ATT&CK Lab */}
             <div className="space-y-1 pt-1 border-t border-line">
-              <div className="font-mono text-[10px] uppercase font-bold text-defend tracking-wider flex items-center gap-1">
+              <div className="font-mono text-xs uppercase font-bold text-defend tracking-wider flex items-center gap-1">
                 <ShieldCheck className="h-3 w-3" />
                 <span>Góc nhìn Phòng thủ &amp; ATT&amp;CK Lab:</span>
               </div>
@@ -421,8 +421,8 @@ export function PyramidOfPainSvg() {
             </div>
 
             {/* Ví dụ Điển hình */}
-            <div className="bg-surface-subtle p-3 rounded-xs border border-line space-y-1 font-mono text-[11px]">
-              <div className="text-[10px] text-bone-400 uppercase tracking-wide">
+            <div className="bg-surface-subtle p-3 rounded-xs border border-line space-y-1 font-mono text-[13px]">
+              <div className="text-xs text-bone-400 uppercase tracking-wide">
                 Ví dụ điển hình:
               </div>
               <div className="text-bone-100 font-semibold break-words">

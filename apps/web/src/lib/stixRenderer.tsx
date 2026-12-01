@@ -77,7 +77,7 @@ export function renderStixText(text: string): ParsedStixResult {
             <sup
               key={`cit-${pIdx}-${matchIndex}`}
               title={`Nguồn trích dẫn: ${cleanName}`}
-              className="ml-0.5 font-mono text-[10px] text-defend font-bold cursor-help select-none"
+              className="ml-0.5 font-mono text-xs text-defend font-bold cursor-help select-none"
             >
               [{citNum}]
             </sup>,
@@ -86,7 +86,7 @@ export function renderStixText(text: string): ParsedStixResult {
           nodes.push(
             <code
               key={`code-${pIdx}-${matchIndex}`}
-              className="font-mono text-[11px] text-attack bg-surface px-1.5 py-0.5 border border-line rounded-xs mx-0.5"
+              className="font-mono text-[13px] text-attack bg-surface px-1.5 py-0.5 border border-line rounded-xs mx-0.5"
             >
               {codeContent}
             </code>,
@@ -172,7 +172,7 @@ export function StixArticleViewer({
         </button>
 
         {parsed.citations.length > 0 && (
-          <span className="text-[11px] text-bone-500">
+          <span className="text-[13px] text-bone-500">
             {parsed.citations.length} tài liệu trích dẫn STIX 2.1
           </span>
         )}
@@ -181,11 +181,11 @@ export function StixArticleViewer({
       {/* Danh mục tài liệu tham khảo (Footnotes) khi mở rộng */}
       {expanded && parsed.citations.length > 0 && (
         <div className="border-t border-line pt-3 mt-4 space-y-2">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-bone-400 flex items-center gap-1.5">
+          <div className="font-mono text-[13px] uppercase tracking-wider text-bone-400 flex items-center gap-1.5">
             <BookOpen className="h-3.5 w-3.5 text-defend" />
             <span>DANH MỤC TÀI LIỆU TRÍCH DẪN (STIX CITATIONS):</span>
           </div>
-          <ol className="list-decimal pl-5 space-y-1 font-mono text-[11px] text-bone-400">
+          <ol className="list-decimal pl-5 space-y-1 font-mono text-[13px] text-bone-400">
             {parsed.citations.map((c) => (
               <li key={c.index} className="leading-snug">
                 <span className="text-defend mr-1 font-bold">[{c.index}]</span>

@@ -257,7 +257,7 @@ export function LoginPage() {
               </button>
             </form>
 
-            <div className="mt-5 border-t border-slate-200/80 dark:border-slate-800/80 pt-4 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+            <div className="mt-5 border-t border-slate-200/80 dark:border-slate-800/80 pt-4 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
               Đăng ký tự do (Public Signup) đã được tắt. Liên hệ quản trị viên nhóm để thêm email vào
               bảng <code className="font-mono text-cyan-600 dark:text-cyan-400">allowed_emails</code>{' '}
               và cấp mật khẩu truy cập.

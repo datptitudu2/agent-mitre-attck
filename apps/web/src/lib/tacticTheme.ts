@@ -35,7 +35,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   reconnaissance: {
     shortname: 'reconnaissance',
     viTitle: 'Trinh sát mục tiêu',
-    viHint: 'Thu thập thông tin về tổ chức, nhân sự và hạ tầng trước khi tấn công.',
+    viHint: 'Thu thập thông tin mục tiêu trước khi đánh (quét tên miền, dò email nhân viên, tìm lỗ hổng lộ ra).',
     accentHex: '#38bdf8',
     badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30',
     borderGlowClass: 'hover:border-sky-500/50',
@@ -43,8 +43,8 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   },
   'resource-development': {
     shortname: 'resource-development',
-    viTitle: 'Chuẩn bị tài nguyên',
-    viHint: 'Mua tên miền, dựng máy chủ C2, tạo tài khoản giả hoặc phát triển công cụ.',
+    viTitle: 'Chuẩn bị hạ tầng',
+    viHint: 'Sắm hạ tầng tấn công từ bên ngoài (mua domain giả, thuê VPS C2, tạo tài khoản mồi).',
     accentHex: '#60a5fa',
     badgeClass: 'bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-500/30',
     borderGlowClass: 'hover:border-blue-500/50',
@@ -53,7 +53,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   'initial-access': {
     shortname: 'initial-access',
     viTitle: 'Xâm nhập ban đầu',
-    viHint: 'Bước đặt chân đầu tiên vào mạng mục tiêu (Phishing, khai thác dịch vụ biên, chuỗi cung ứng…).',
+    viHint: 'Tìm đường lọt vào mạng lần đầu (gửi email phishing, khai thác lỗ hổng VPN/web công khai).',
     accentHex: '#06b6d4',
     badgeClass: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30',
     borderGlowClass: 'hover:border-cyan-500/50',
@@ -62,7 +62,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   execution: {
     shortname: 'execution',
     viTitle: 'Thực thi mã',
-    viHint: 'Chạy mã hoặc kịch bản do kẻ tấn công kiểm soát trên hệ thống nạn nhân.',
+    viHint: 'Chạy lệnh hoặc mã độc trên máy nạn nhân (mở PowerShell, cmd.exe, macro Word, bash).',
     accentHex: '#14b8a6',
     badgeClass: 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30',
     borderGlowClass: 'hover:border-teal-500/50',
@@ -71,7 +71,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   persistence: {
     shortname: 'persistence',
     viTitle: 'Duy trì bám trụ',
-    viHint: 'Giữ quyền truy cập không bị mất sau khi máy khởi động lại hoặc đổi mật khẩu.',
+    viHint: 'Giữ chân lâu dài kể cả khi máy khởi động lại (cài Scheduled Task, thêm Registry Run key).',
     accentHex: '#10b981',
     badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
     borderGlowClass: 'hover:border-emerald-500/50',
@@ -80,7 +80,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   'privilege-escalation': {
     shortname: 'privilege-escalation',
     viTitle: 'Leo thang đặc quyền',
-    viHint: 'Từ quyền người dùng thường nâng lên quyền SYSTEM / root / Domain Admin.',
+    viHint: 'Nâng từ quyền người dùng thường lên quyền cao nhất (Local Admin, SYSTEM hoặc root).',
     accentHex: '#84cc16',
     badgeClass: 'bg-lime-500/15 text-lime-700 dark:text-lime-300 border-lime-500/30',
     borderGlowClass: 'hover:border-lime-500/50',
@@ -89,7 +89,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   stealth: {
     shortname: 'stealth',
     viTitle: 'Ẩn mình ngụy trang (v19+)',
-    viHint: 'Tách từ Defense Evasion cũ ở v19: che giấu hành vi/tệp tin để lọt qua giám sát mà KHÔNG phá công cụ bảo mật.',
+    viHint: 'Che giấu hoạt động để lọt qua giám sát (đổi tên giống svchost.exe, mã hoá lệnh PowerShell).',
     accentHex: '#a855f7',
     badgeClass: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/40',
     borderGlowClass: 'hover:border-purple-500/60',
@@ -98,8 +98,8 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   },
   'defense-impairment': {
     shortname: 'defense-impairment',
-    viTitle: 'Vô hiệu hoá phòng thủ (v19+)',
-    viHint: 'Tactic mới từ v19 (TA0112): chủ động tắt EDR/AV, xoá hoặc chặn luồng log, làm mù hệ thống giám sát.',
+    viTitle: 'Vô hiệu phòng thủ (v19+)',
+    viHint: 'Phá hoặc tắt hẳn công cụ bảo vệ (tắt Microsoft Defender, dừng EDR, xoá Windows Event Log).',
     accentHex: '#ec4899',
     badgeClass: 'bg-pink-500/15 text-pink-700 dark:text-pink-300 border-pink-500/40',
     borderGlowClass: 'hover:border-pink-500/60',
@@ -109,7 +109,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   'defense-evasion': {
     shortname: 'defense-evasion',
     viTitle: 'Né tránh phòng thủ',
-    viHint: 'Tránh bị phát hiện trong suốt quá trình hoạt động.',
+    viHint: 'Lẩn tránh bị phát hiện khi hành động (lạm dụng LOLBin như rundll32.exe, tiêm mã vào tiến trình).',
     accentHex: '#a855f7',
     badgeClass: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
     borderGlowClass: 'hover:border-purple-500/50',
@@ -117,8 +117,8 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   },
   'credential-access': {
     shortname: 'credential-access',
-    viTitle: 'Đánh cắp thông tin xác thực',
-    viHint: 'Chiếm đoạt mật khẩu, hash, token hoặc vé Kerberos.',
+    viTitle: 'Đánh cắp xác thực',
+    viHint: 'Lấy cắp mật khẩu hoặc vé đăng nhập (dump bộ nhớ lsass.exe, dò pass, trộm cookie trình duyệt).',
     accentHex: '#eab308',
     badgeClass: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border-yellow-500/30',
     borderGlowClass: 'hover:border-yellow-500/50',
@@ -127,7 +127,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   discovery: {
     shortname: 'discovery',
     viTitle: 'Khám phá nội bộ',
-    viHint: 'Tìm hiểu sơ đồ mạng, tài khoản, dịch vụ bên trong tổ chức sau khi đã vào được.',
+    viHint: 'Thăm dò xung quanh sau khi vào máy (liệt kê tài khoản Domain Admin, chia sẻ mạng, máy chủ).',
     accentHex: '#f59e0b',
     badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
     borderGlowClass: 'hover:border-amber-500/50',
@@ -136,7 +136,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   'lateral-movement': {
     shortname: 'lateral-movement',
     viTitle: 'Di chuyển ngang',
-    viHint: 'Nhảy từ máy đã chiếm được sang các máy chủ hoặc vùng mạng quan trọng khác.',
+    viHint: 'Nhảy từ máy này sang máy khác trong mạng nội bộ (dùng RDP, Admin Share SMB, WMI, Pass-the-Hash).',
     accentHex: '#f97316',
     badgeClass: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30',
     borderGlowClass: 'hover:border-orange-500/50',
@@ -145,7 +145,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   collection: {
     shortname: 'collection',
     viTitle: 'Thu thập dữ liệu',
-    viHint: 'Gom tài liệu, email, mã nguồn hoặc dữ liệu nhạy cảm chuẩn bị tuồn ra ngoài.',
+    viHint: 'Gom và nén dữ liệu mục tiêu trước khi tuồn đi (nén tài liệu bằng 7z, đọc hòm thư Exchange).',
     accentHex: '#6366f1',
     badgeClass: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
     borderGlowClass: 'hover:border-indigo-500/50',
@@ -154,7 +154,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   'command-and-control': {
     shortname: 'command-and-control',
     viTitle: 'Điều khiển từ xa (C2)',
-    viHint: 'Thiết lập kênh liên lạc hai chiều giữa máy nạn nhân và máy chủ của kẻ tấn công.',
+    viHint: 'Giữ liên lạc với máy chủ kẻ tấn công để nhận lệnh mới (beacon qua HTTPS hoặc DNS Tunneling).',
     accentHex: '#8b5cf6',
     badgeClass: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30',
     borderGlowClass: 'hover:border-violet-500/50',
@@ -163,7 +163,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   exfiltration: {
     shortname: 'exfiltration',
     viTitle: 'Tuồn dữ liệu ra ngoài',
-    viHint: 'Đưa dữ liệu đánh cắp rời khỏi mạng nội bộ qua kênh mã hoá, đám mây hoặc AI.',
+    viHint: 'Đẩy dữ liệu đã gom ra khỏi công ty (upload lên cloud cá nhân, chuyển qua kênh C2 hoặc FTP).',
     accentHex: '#fb7185',
     badgeClass: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
     borderGlowClass: 'hover:border-rose-500/50',
@@ -171,8 +171,8 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   },
   impact: {
     shortname: 'impact',
-    viTitle: 'Gây tác động / Phá hoại',
-    viHint: 'Mã hoá tống tiền, xoá dữ liệu, làm gián đoạn vận hành kinh doanh hoặc thiết bị vật lý.',
+    viTitle: 'Phá hoại / Tác động',
+    viHint: 'Gây thiệt hại trực tiếp cho hệ thống (mã hoá ransomware tống tiền, xoá sạch dữ liệu wiper).',
     accentHex: '#ef4444',
     badgeClass: 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30',
     borderGlowClass: 'hover:border-red-500/50',
@@ -182,7 +182,7 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   evasion: {
     shortname: 'evasion',
     viTitle: 'Né tránh giám sát ICS',
-    viHint: 'Tránh bị phát hiện trên hệ thống điều khiển công nghiệp OT/ICS.',
+    viHint: 'Che giấu hoạt động trên mạng điều khiển công nghiệp (làm giả thông số hiển thị HMI cho kỹ sư).',
     accentHex: '#a855f7',
     badgeClass: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
     borderGlowClass: 'hover:border-purple-500/50',
@@ -190,8 +190,8 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   },
   'inhibit-response-function': {
     shortname: 'inhibit-response-function',
-    viTitle: 'Vô hiệu chức năng bảo vệ an toàn',
-    viHint: 'Ngăn hệ thống bảo vệ sự cố (SIS/Safety) hoặc kỹ sư vận hành phản ứng kịp thời.',
+    viTitle: 'Khóa phản ứng an toàn',
+    viHint: 'Vô hiệu hệ thống bảo vệ sự cố nhà máy (tắt cảnh báo, chặn ngắt mạch an toàn Safety PLC).',
     accentHex: '#ec4899',
     badgeClass: 'bg-pink-500/15 text-pink-700 dark:text-pink-300 border-pink-500/30',
     borderGlowClass: 'hover:border-pink-500/50',
@@ -199,8 +199,8 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   },
   'impair-process-control': {
     shortname: 'impair-process-control',
-    viTitle: 'Can thiệp điều khiển quy trình',
-    viHint: 'Thay đổi tham số vật lý, logic PLC/RTU làm sai lệch dây chuyền công nghiệp.',
+    viTitle: 'Can thiệp điều khiển',
+    viHint: 'Thay đổi trực tiếp vận hành dây chuyền vật lý (gửi lệnh đóng cắt cầu dao điện, đổi logic PLC).',
     accentHex: '#f97316',
     badgeClass: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30',
     borderGlowClass: 'hover:border-orange-500/50',
@@ -208,8 +208,8 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   },
   'network-effects': {
     shortname: 'network-effects',
-    viTitle: 'Tác động qua mạng di động',
-    viHint: 'Đánh chặn hoặc giả mạo lưu lượng mạng của thiết bị di động mà không cần cài mã độc lên máy.',
+    viTitle: 'Tác động mạng di động',
+    viHint: 'Nghe lén hoặc chặn kết nối từ trạm phát sóng/nhà mạng (trạm BTS giả, chuyển hướng lưu lượng).',
     accentHex: '#06b6d4',
     badgeClass: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30',
     borderGlowClass: 'hover:border-cyan-500/50',
@@ -217,8 +217,8 @@ const TACTIC_MAP: Record<string, TacticVisualMeta> = {
   },
   'remote-service-effects': {
     shortname: 'remote-service-effects',
-    viTitle: 'Tác động qua dịch vụ đám mây/MDM',
-    viHint: 'Lợi dụng dịch vụ đồng bộ đám mây hoặc quản trị thiết bị từ xa (MDM).',
+    viTitle: 'Tác động qua Cloud/MDM',
+    viHint: 'Điều khiển thiết bị di động từ xa qua dịch vụ quản trị (lạm dụng MDM xoá máy, theo dõi vị trí).',
     accentHex: '#8b5cf6',
     badgeClass: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30',
     borderGlowClass: 'hover:border-violet-500/50',

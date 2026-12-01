@@ -48,6 +48,13 @@ CYBER_PRESERVED_TERMS = [
     # Office & Common software
     "Office", "Word", "Excel", "Outlook", "winword.exe", "excel.exe", "outlook.exe",
     "macro", "VBA", "API", "hooking",
+    # ATT&CK Tactics & Detection Engineering Concepts
+    "Reconnaissance", "Resource Development", "Initial Access", "Execution", "Persistence",
+    "Privilege Escalation", "Defense Evasion", "Stealth", "Defense Impairment",
+    "Credential Access", "Discovery", "Lateral Movement", "Collection",
+    "Command and Control", "Exfiltration", "Impact",
+    "command line", "command-line", "scheduled task", "script block",
+    "Data Component", "Detection Strategy", "Analytic",
 ]
 CYBER_PRESERVED_TERMS.sort(key=len, reverse=True)
 

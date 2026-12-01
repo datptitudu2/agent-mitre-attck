@@ -43,7 +43,7 @@ export function CasesPage() {
       {/* Header trang Case Studies — Phong cách Hồ sơ thực địa */}
       <div className="border-b border-line pb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-attack">
+          <div className="inline-flex items-center gap-2 font-mono text-[13px] uppercase tracking-widest text-attack">
             <PlaySquare className="h-3.5 w-3.5" />
             <span>HỒ SƠ TÌNH BÁO CHIẾN DỊCH THỰC TẾ // ATTACK CHAIN STUDIO</span>
           </div>
@@ -88,7 +88,7 @@ export function CasesPage() {
                 )}
               >
                 <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-1.5 font-mono text-[10px]">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 font-mono text-xs">
                     <span className="inline-flex items-center gap-1 border border-line bg-ink-950 px-2 py-0.5 font-bold uppercase text-bone-300 rounded-xs">
                       {item.domain === 'ics-attack' ? (
                         <>
@@ -127,7 +127,7 @@ export function CasesPage() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-1 font-mono text-[9px] text-bone-500">
+                <div className="flex flex-wrap gap-1 font-mono text-xs text-bone-500">
                   {item.tags.map((t) => (
                     <span
                       key={t}
@@ -165,7 +165,7 @@ export function CasesPage() {
       )}
 
       {/* Footer nhỏ gọn 1 dòng chữ Mono theo chuẩn DESIGN.md */}
-      <footer className="border-t border-line pt-4 pb-8 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-bone-500">
+      <footer className="border-t border-line pt-4 pb-8 flex flex-wrap items-center justify-between gap-3 font-mono text-[13px] text-bone-500">
         <div>
           © MITRE ATT&amp;CK® v20.1 (STIX 2.1 Live Data) · ATT&amp;CK Lab Cyber Defense Studio
         </div>

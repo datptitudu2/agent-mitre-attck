@@ -31,7 +31,7 @@ export function TelemetryComparisonTable() {
       <div className="overflow-x-auto">
         <table className="w-full text-left font-mono text-xs border-collapse">
           <thead>
-            <tr className="border-b border-bone-300 dark:border-bone-800 text-bone-500 text-[11px] uppercase tracking-wider">
+            <tr className="border-b border-bone-300 dark:border-bone-800 text-bone-500 text-[13px] uppercase tracking-wider">
               <th className="py-2.5 px-3 font-semibold min-w-[200px]">Hành vi Kỹ thuật</th>
               <th className="py-2.5 px-3 font-semibold min-w-[280px] bg-sky-500/5 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border-l border-r border-bone-200 dark:border-bone-800">
                 Môi trường Windows (Sysmon / Security.evtx)
@@ -49,7 +49,7 @@ export function TelemetryComparisonTable() {
                   <div className="font-semibold text-bone-900 dark:text-bone-100 text-xs">
                     {row.action_category}
                   </div>
-                  <div className="text-[11px] text-bone-500 mt-0.5">
+                  <div className="text-[13px] text-bone-500 mt-0.5">
                     {row.behavior_description}
                   </div>
                 </td>
@@ -58,10 +58,10 @@ export function TelemetryComparisonTable() {
                   <div className="font-bold text-sky-700 dark:text-sky-300">
                     {row.windows_event}
                   </div>
-                  <div className="text-[11px] text-bone-500">
+                  <div className="text-[13px] text-bone-500">
                     Nguồn: {row.windows_source}
                   </div>
-                  <div className="text-[11px] text-bone-700 dark:text-bone-300 bg-bone-200/50 dark:bg-black/40 p-1.5 rounded">
+                  <div className="text-[13px] text-bone-700 dark:text-bone-300 bg-bone-200/50 dark:bg-black/40 p-1.5 rounded">
                     <code>{row.windows_fields}</code>
                   </div>
                 </td>
@@ -70,10 +70,10 @@ export function TelemetryComparisonTable() {
                   <div className="font-bold text-amber-700 dark:text-amber-300">
                     {row.linux_event}
                   </div>
-                  <div className="text-[11px] text-bone-500">
+                  <div className="text-[13px] text-bone-500">
                     Nguồn: {row.linux_source}
                   </div>
-                  <div className="text-[11px] text-bone-700 dark:text-bone-300 bg-bone-200/50 dark:bg-black/40 p-1.5 rounded">
+                  <div className="text-[13px] text-bone-700 dark:text-bone-300 bg-bone-200/50 dark:bg-black/40 p-1.5 rounded">
                     <code>{row.linux_fields}</code>
                   </div>
                 </td>

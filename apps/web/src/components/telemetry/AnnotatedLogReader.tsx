@@ -35,7 +35,7 @@ export function AnnotatedLogReader({ sample, compact: _compact = false }: Annota
           <span className="font-semibold text-bone-900 dark:text-bone-100">
             {sample.scenario_title}
           </span>
-          <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-bone-300/40 dark:bg-bone-800/60 text-bone-700 dark:text-bone-300">
+          <span className="px-1.5 py-0.5 rounded text-xs uppercase font-bold tracking-wider bg-bone-300/40 dark:bg-bone-800/60 text-bone-700 dark:text-bone-300">
             {sample.collector_name} ({sample.collector_os})
           </span>
         </div>
@@ -45,7 +45,7 @@ export function AnnotatedLogReader({ sample, compact: _compact = false }: Annota
             <button
               type="button"
               onClick={() => setViewMode('annotated')}
-              className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
+              className={`px-2 py-0.5 rounded text-[13px] font-medium transition-colors ${
                 viewMode === 'annotated'
                   ? 'bg-signal-amber text-black font-semibold'
                   : 'text-bone-600 dark:text-bone-400 hover:text-bone-900 dark:hover:text-bone-200'
@@ -56,7 +56,7 @@ export function AnnotatedLogReader({ sample, compact: _compact = false }: Annota
             <button
               type="button"
               onClick={() => setViewMode('raw')}
-              className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
+              className={`px-2 py-0.5 rounded text-[13px] font-medium transition-colors ${
                 viewMode === 'raw'
                   ? 'bg-signal-amber text-black font-semibold'
                   : 'text-bone-600 dark:text-bone-400 hover:text-bone-900 dark:hover:text-bone-200'
@@ -73,7 +73,7 @@ export function AnnotatedLogReader({ sample, compact: _compact = false }: Annota
             title="Sao chép JSON mẫu"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-            <span className="text-[11px]">{copied ? 'Đã sao chép' : 'Copy'}</span>
+            <span className="text-[13px]">{copied ? 'Đã sao chép' : 'Copy'}</span>
           </button>
         </div>
       </div>
@@ -95,7 +95,7 @@ export function AnnotatedLogReader({ sample, compact: _compact = false }: Annota
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Log Fields Table */}
             <div className={`${activeField ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-1 font-mono text-xs`}>
-              <div className="text-[11px] uppercase tracking-wider text-bone-500 font-semibold mb-2">
+              <div className="text-[13px] uppercase tracking-wider text-bone-500 font-semibold mb-2">
                 Di chuột vào trường có biểu tượng ❖ để xem phân tích SOC:
               </div>
 
@@ -179,7 +179,7 @@ export function AnnotatedLogReader({ sample, compact: _compact = false }: Annota
                     {annotations[activeField]}
                   </div>
 
-                  <div className="pt-2 border-t border-signal-amber/20 font-mono text-[11px] text-bone-500 dark:text-bone-400 flex items-center gap-1.5">
+                  <div className="pt-2 border-t border-signal-amber/20 font-mono text-[13px] text-bone-500 dark:text-bone-400 flex items-center gap-1.5">
                     <Sparkles className="h-3 w-3 text-signal-amber" />
                     <span>Dữ liệu thực chiến: {sample.technique_id}</span>
                   </div>

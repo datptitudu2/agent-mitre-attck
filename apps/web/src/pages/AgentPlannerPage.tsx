@@ -21,7 +21,7 @@ import { AnnotatedLogReader } from '@/components/telemetry/AnnotatedLogReader'
 
 const DEFAULT_PRESET_SOC = ['sysmon', 'zeek_nsm', 'winevent_security']
 
-export function AgentPlannerPage() {
+export function AgentPlannerPage({ embedded = false }: { embedded?: boolean } = {}) {
   const [selectedCollectors, setSelectedCollectors] = useState<string[]>(DEFAULT_PRESET_SOC)
   const [copiedBlueprint, setCopiedBlueprint] = useState(false)
 
@@ -95,22 +95,28 @@ export function AgentPlannerPage() {
       {/* Page Header */}
       <div className="border-b border-bone-300/80 dark:border-bone-800 pb-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5 font-mono text-xs text-signal-amber uppercase tracking-wider font-semibold">
-              <Sliders className="h-4 w-4" />
-              <span>Telemetry Engineering Studio // ATT&CK v20+</span>
+          {!embedded ? (
+            <div>
+              <div className="flex items-center gap-2 mb-1.5 font-mono text-xs text-signal-amber uppercase tracking-wider font-semibold">
+                <Sliders className="h-4 w-4" />
+                <span>Telemetry Engineering Studio // ATT&amp;CK v20+</span>
+              </div>
+              <h1 className="font-serif text-3xl sm:text-4xl font-normal text-bone-950 dark:text-bone-50 tracking-tight">
+                Agent Telemetry Planner
+              </h1>
+              <p className="mt-1 text-sm text-bone-600 dark:text-bone-400 font-sans max-w-3xl">
+                Khảo sát độ phủ dữ liệu giám sát an ninh &amp; tối ưu hóa nguồn thu thập theo nguyên lý{' '}
+                <strong className="text-bone-900 dark:text-bone-200 font-mono">
+                  Greedy Marginal Gain
+                </strong>
+                . Trả lời chính xác: Cần cài đặt nguồn thu thập nào tiếp theo để phát hiện nhiều kỹ thuật nhất?
+              </p>
             </div>
-            <h1 className="font-serif text-3xl sm:text-4xl font-normal text-bone-950 dark:text-bone-50 tracking-tight">
-              Agent Telemetry Planner
-            </h1>
-            <p className="mt-1 text-sm text-bone-600 dark:text-bone-400 font-sans max-w-3xl">
-              Khảo sát độ phủ dữ liệu giám sát an ninh & tối ưu hóa nguồn thu thập theo nguyên lý{' '}
-              <strong className="text-bone-900 dark:text-bone-200 font-mono">
-                Greedy Marginal Gain
-              </strong>
-              . Trả lời chính xác: Cần cài đặt nguồn thu thập nào tiếp theo để phát hiện nhiều kỹ thuật nhất?
-            </p>
-          </div>
+          ) : (
+            <div className="text-sm text-bone-600 dark:text-bone-400 font-sans">
+              Chọn các collector đang bật để tính độ phủ 15 Tactics và gợi ý nguồn nên thêm tiếp theo (Greedy Marginal Gain).
+            </div>
+          )}
 
           <div className="flex items-center gap-2">
             <button
@@ -204,7 +210,7 @@ export function AgentPlannerPage() {
                         <span className="font-sans font-semibold text-sm text-bone-900 dark:text-bone-100">
                           {col.name}
                         </span>
-                        <div className="flex items-center gap-1 font-mono text-[10px]">
+                        <div className="flex items-center gap-1 font-mono text-xs">
                           <span className="px-1.5 py-0.5 rounded uppercase font-bold bg-bone-200 dark:bg-bone-800 text-bone-700 dark:text-bone-300">
                             {col.os}
                           </span>
@@ -220,7 +226,7 @@ export function AgentPlannerPage() {
                         {col.description}
                       </p>
 
-                      <div className="pt-1 flex items-center justify-between font-mono text-[11px] text-bone-500">
+                      <div className="pt-1 flex items-center justify-between font-mono text-[13px] text-bone-500">
                         <span>{col.events_count} sự kiện chuẩn hóa</span>
                         <span className="font-semibold text-bone-700 dark:text-bone-300">
                           Phủ {col.techniques_covered_count} kỹ thuật
@@ -279,7 +285,7 @@ export function AgentPlannerPage() {
                   <Sparkles className="h-4 w-4" />
                   <span>Khuyến nghị tối ưu tiếp theo (Greedy Marginal Gain)</span>
                 </div>
-                <span className="font-mono text-[11px] text-bone-500">
+                <span className="font-mono text-[13px] text-bone-500">
                   Thuật toán chọn lọc tham lam
                 </span>
               </div>
@@ -303,14 +309,14 @@ export function AgentPlannerPage() {
                           +{rec.marginal_gain_pct}%
                         </span>
                       </div>
-                      <div className="mt-1 font-mono text-[11px] text-bone-600 dark:text-bone-400">
+                      <div className="mt-1 font-mono text-[13px] text-bone-600 dark:text-bone-400">
                         Bổ sung thêm <strong>+{rec.additional_techniques}</strong> kỹ thuật
                       </div>
                       <div className="mt-2 flex flex-wrap gap-1">
                         {rec.key_unlocked_capabilities.map((cap) => (
                           <span
                             key={cap}
-                            className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-bone-200/70 dark:bg-bone-800/70 text-bone-700 dark:text-bone-300"
+                            className="px-1.5 py-0.5 rounded text-xs font-mono bg-bone-200/70 dark:bg-bone-800/70 text-bone-700 dark:text-bone-300"
                           >
                             {cap}
                           </span>
@@ -339,7 +345,7 @@ export function AgentPlannerPage() {
                 <Layers className="h-4 w-4 text-signal-amber" />
                 <span>Độ Phủ Theo 15 Tactics Chiến Lược</span>
               </span>
-              <span className="text-[11px] text-bone-500 font-normal">
+              <span className="text-[13px] text-bone-500 font-normal">
                 {Object.keys(plan?.tactics_coverage || {}).length} Tactics
               </span>
             </div>
@@ -354,11 +360,11 @@ export function AgentPlannerPage() {
                     {tactic}
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-[11px] text-bone-500">
+                    <span className="text-[13px] text-bone-500">
                       {stat.covered}/{stat.total}
                     </span>
                     <span
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                      className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                         stat.percentage >= 70
                           ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                           : stat.percentage >= 40

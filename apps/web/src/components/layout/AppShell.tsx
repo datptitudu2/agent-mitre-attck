@@ -11,7 +11,6 @@ import {
   PlaySquare,
   Search,
   Settings,
-  Sliders,
   Sparkles,
   Sun,
   Target,
@@ -30,10 +29,9 @@ const NAV_ITEMS = [
   { to: '/', label: 'Tổng quan', icon: LayoutDashboard, end: true },
   { to: '/matrix', label: 'Matrix', icon: Grid3X3 },
   { to: '/cases', label: 'Case Studies', icon: PlaySquare },
-  { to: '/agent', label: 'Agent Planner', icon: Sliders },
+  { to: '/agent', label: 'Độ phủ', icon: Target },
   { to: '/rules', label: 'Rule Explorer', icon: FileCode2 },
   { to: '/learn', label: 'Learning Path', icon: BookOpen },
-  { to: '/coverage', label: 'Coverage Lab', icon: Target },
   { to: '/explorer', label: 'Explorer', icon: Compass },
   { to: '/whats-new', label: 'Có gì mới', icon: Sparkles },
 ]
@@ -77,7 +75,7 @@ export function AppShell() {
                 <div className="font-display text-base font-bold tracking-tight text-bone-100">
                   ATT&amp;CK <span className="text-attack">Lab</span>
                 </div>
-                <div className="text-[10px] font-mono uppercase tracking-wider text-bone-500">
+                <div className="text-xs font-mono uppercase tracking-wider text-bone-500">
                   Cyber Defense Studio
                 </div>
               </div>
@@ -130,7 +128,7 @@ export function AppShell() {
             >
               <Search className="h-3.5 w-3.5 text-bone-400" />
               <span className="hidden sm:inline">Tìm kiếm...</span>
-              <kbd className="rounded-xs border border-line bg-ink-950 px-1.5 py-0.5 font-mono text-[10px] text-bone-400">
+              <kbd className="rounded-xs border border-line bg-ink-950 px-1.5 py-0.5 font-mono text-xs text-bone-400">
                 Ctrl K
               </kbd>
             </button>
@@ -153,7 +151,7 @@ export function AppShell() {
                 <span className="font-medium text-bone-200">
                   {profile.display_name}
                 </span>
-                <span className="rounded-xs border border-defend/30 bg-defend-muted/20 px-1.5 py-0.5 font-mono text-[10px] uppercase text-defend font-bold">
+                <span className="rounded-xs border border-defend/30 bg-defend-muted/20 px-1.5 py-0.5 font-mono text-xs uppercase text-defend font-bold">
                   {profile.role}
                 </span>
               </div>

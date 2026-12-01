@@ -23,7 +23,7 @@ import {
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useUiStore } from '@/stores/useUiStore'
 
-export function CoveragePage() {
+export function CoveragePage({ embedded = false }: { embedded?: boolean } = {}) {
   const user = useAuthStore((s) => s.profile)
   const openTechnique = useUiStore((s) => s.openTechnique)
 
@@ -258,22 +258,29 @@ export function CoveragePage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-500">
-            <Target className="h-3.5 w-3.5" />
-            <span>Mini ATT&amp;CK Navigator &amp; Gap Analyzer</span>
+        {!embedded ? (
+          <div>
+            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-500">
+              <Target className="h-3.5 w-3.5" />
+              <span>Mini ATT&amp;CK Navigator &amp; Gap Analyzer</span>
+            </div>
+            <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+              Coverage Lab — Đo Độ phủ Phát hiện &amp; Ưu tiên Lỗ hổng
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl">
+              Nhấn vào từng Technique để đánh dấu mức độ bao phủ (
+              <span className="text-emerald-500 font-semibold">100%: Phát hiện tốt</span> →{' '}
+              <span className="text-amber-500 font-semibold">50%: Một phần</span> →{' '}
+              <span>Chưa cover</span>), lưu chia sẻ nội bộ team và xuất/nhập JSON chuẩn{' '}
+              <strong>ATT&amp;CK Navigator v4.5</strong>.
+            </p>
           </div>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            Coverage Lab — Đo Độ phủ Phát hiện &amp; Ưu tiên Lỗ hổng
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl">
-            Nhấn vào từng Technique để đánh dấu mức độ bao phủ (
-            <span className="text-emerald-500 font-semibold">100%: Phát hiện tốt</span> →{' '}
-            <span className="text-amber-500 font-semibold">50%: Một phần</span> →{' '}
-            <span>Chưa cover</span>), lưu chia sẻ nội bộ team và xuất/nhập JSON chuẩn{' '}
+        ) : (
+          <p className="text-sm text-bone-600 dark:text-bone-300 max-w-3xl">
+            Nhấn vào từng Technique để đánh dấu mức độ bao phủ luật phát hiện (100% / 50% / Chưa cover), lưu chia sẻ nội bộ và xuất/nhập JSON{' '}
             <strong>ATT&amp;CK Navigator v4.5</strong>.
           </p>
-        </div>
+        )}
 
         <div className="inline-flex rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 self-start">
           {(
@@ -456,11 +463,11 @@ export function CoveragePage() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-slate-800 dark:text-slate-200">
                       {ts.name}{' '}
-                      <span className="text-[11px] font-normal text-slate-500">
+                      <span className="text-[13px] font-normal text-slate-500">
                         ({meta.viTitle})
                       </span>
                     </span>
-                    <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                    <span className="font-mono text-[13px] text-slate-600 dark:text-slate-300">
                       {ts.covered}/{ts.total} ({ts.pct}%)
                     </span>
                   </div>
@@ -502,7 +509,7 @@ export function CoveragePage() {
                     <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">
                       {u.attack_id}
                     </span>
-                    <span className="rounded bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] text-rose-600 dark:text-rose-300">
+                    <span className="rounded bg-rose-500/15 px-1.5 py-0.5 font-mono text-xs text-rose-600 dark:text-rose-300">
                       {u.usage_count} mối đe doạ dùng
                     </span>
                   </div>
@@ -515,7 +522,7 @@ export function CoveragePage() {
                   <button
                     type="button"
                     onClick={() => handleCycleScore(u.attack_id)}
-                    className="rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-2 py-1 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30"
+                    className="rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-2 py-1 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30"
                   >
                     + Cover
                   </button>
@@ -567,7 +574,7 @@ export function CoveragePage() {
                   className="w-56 shrink-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 p-2.5 space-y-2"
                 >
                   <div className="border-b border-slate-200 dark:border-slate-800 pb-2">
-                    <div className="font-mono text-[10px] text-cyan-600 dark:text-cyan-400">
+                    <div className="font-mono text-xs text-cyan-600 dark:text-cyan-400">
                       {col.attack_id}
                     </div>
                     <div className="font-display text-xs font-bold text-slate-900 dark:text-white truncate">
@@ -584,7 +591,7 @@ export function CoveragePage() {
                           type="button"
                           onClick={() => handleCycleScore(tech.attack_id)}
                           className={cn(
-                            'w-full rounded-xl border p-2 text-left text-[11px] transition-all flex items-start justify-between gap-1.5',
+                            'w-full rounded-xl border p-2 text-left text-[13px] transition-all flex items-start justify-between gap-1.5',
                             sc >= 70
                               ? 'border-emerald-500 bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 font-semibold'
                               : sc > 0
@@ -593,13 +600,13 @@ export function CoveragePage() {
                           )}
                         >
                           <div className="min-w-0">
-                            <div className="font-mono text-[10px] opacity-80">
+                            <div className="font-mono text-xs opacity-80">
                               {tech.attack_id}
                             </div>
                             <div className="line-clamp-2 leading-snug">{tech.name}</div>
                           </div>
                           {sc > 0 && (
-                            <span className="shrink-0 rounded bg-black/20 px-1 py-0.5 font-mono text-[9px]">
+                            <span className="shrink-0 rounded bg-black/20 px-1 py-0.5 font-mono text-xs">
                               {sc}%
                             </span>
                           )}

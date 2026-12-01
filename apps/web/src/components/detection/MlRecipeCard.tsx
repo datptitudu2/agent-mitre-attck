@@ -32,7 +32,7 @@ export function MlRecipeCard({ recipe }: MlRecipeCardProps) {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-bone-200 dark:border-bone-800 pb-3">
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[13px]">
             <span className={`px-2 py-0.5 rounded-xs font-bold uppercase tracking-wider border ${diffColor}`}>
               MỨC ĐỘ: {recipe.difficulty}
             </span>
@@ -63,7 +63,7 @@ export function MlRecipeCard({ recipe }: MlRecipeCardProps) {
 
       {/* Formula Box */}
       <div className="p-3.5 rounded-lg border border-bone-300 dark:border-bone-800 bg-bone-200/50 dark:bg-black/50 font-mono text-xs space-y-1.5">
-        <div className="text-[10px] uppercase font-bold text-bone-500">
+        <div className="text-xs uppercase font-bold text-bone-500">
           Công thức toán học trích xuất:
         </div>
         <div className="text-bone-900 dark:text-bone-100 font-semibold overflow-x-auto py-1">
@@ -85,7 +85,7 @@ export function MlRecipeCard({ recipe }: MlRecipeCardProps) {
       {/* Code Logic Switcher */}
       <div className="space-y-2 font-mono text-xs">
         <div className="flex items-center justify-between">
-          <div className="inline-flex rounded-lg border border-bone-300 dark:border-bone-700 p-0.5 bg-bone-200/60 dark:bg-bone-900/60 text-[11px]">
+          <div className="inline-flex rounded-lg border border-bone-300 dark:border-bone-700 p-0.5 bg-bone-200/60 dark:bg-bone-900/60 text-[13px]">
             <button
               type="button"
               onClick={() => setActiveCode('python')}
@@ -113,7 +113,7 @@ export function MlRecipeCard({ recipe }: MlRecipeCardProps) {
           <button
             type="button"
             onClick={() => void copyCode()}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-bone-300 dark:border-bone-700 text-bone-700 dark:text-bone-300 hover:bg-bone-200 dark:hover:bg-bone-800 transition-colors text-[11px]"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-bone-300 dark:border-bone-700 text-bone-700 dark:text-bone-300 hover:bg-bone-200 dark:hover:bg-bone-800 transition-colors text-[13px]"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copied ? 'Đã sao chép' : 'Copy'}</span>
@@ -128,7 +128,7 @@ export function MlRecipeCard({ recipe }: MlRecipeCardProps) {
       {/* Signal vs Noise footer */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 font-sans text-xs">
         <div className="p-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/10 space-y-1">
-          <span className="font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">
+          <span className="font-mono text-[13px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">
             ✓ Tín hiệu True Positive:
           </span>
           <p className="text-bone-700 dark:text-bone-300 leading-relaxed">
@@ -137,7 +137,7 @@ export function MlRecipeCard({ recipe }: MlRecipeCardProps) {
         </div>
 
         <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 dark:bg-amber-500/10 space-y-1">
-          <span className="font-mono text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase">
+          <span className="font-mono text-[13px] font-bold text-amber-600 dark:text-amber-400 uppercase">
             ! Nhiễu False Positive:
           </span>
           <p className="text-bone-700 dark:text-bone-300 leading-relaxed">

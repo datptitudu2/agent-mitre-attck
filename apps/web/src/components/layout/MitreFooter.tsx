@@ -25,10 +25,10 @@ export function MitreFooter({ versionLabel }: MitreFooterProps) {
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
+          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[13px] text-emerald-700 dark:text-emerald-300">
             Giáo dục phòng thủ
           </span>
-          <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[11px] text-cyan-700 dark:text-cyan-300">
+          <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[13px] text-cyan-700 dark:text-cyan-300">
             {versionLabel ?? 'STIX 2.1 Live Feed'}
           </span>
         </div>

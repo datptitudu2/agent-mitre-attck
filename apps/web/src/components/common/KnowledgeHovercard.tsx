@@ -109,7 +109,7 @@ export function KnowledgeHovercard({ termKey, children }: KnowledgeHovercardProp
               {data.definition}
             </p>
 
-            <div className="mt-2 pt-2 border-t border-bone-200/60 dark:border-bone-800/60 font-mono text-[11px] text-bone-500 flex items-start gap-1">
+            <div className="mt-2 pt-2 border-t border-bone-200/60 dark:border-bone-800/60 font-mono text-[13px] text-bone-500 flex items-start gap-1">
               <span className="font-semibold text-bone-600 dark:text-bone-400">Ví dụ:</span>
               <span className="text-bone-700 dark:text-bone-300">{data.example}</span>
             </div>

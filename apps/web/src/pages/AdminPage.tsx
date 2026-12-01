@@ -166,11 +166,11 @@ export function AdminPage() {
                   {dom.domain}
                 </span>
                 {dom.has_update ? (
-                  <span className="rounded-full bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">
+                  <span className="rounded-full bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-300">
                     Có bản mới v{dom.mitre_latest_version}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-300">
                     <CheckCircle2 className="h-3 w-3" />
                     Mới nhất
                   </span>
@@ -179,20 +179,20 @@ export function AdminPage() {
 
               <div className="flex items-baseline justify-between pt-1">
                 <div>
-                  <div className="text-[11px] text-slate-500">Đang lưu trong DB</div>
+                  <div className="text-[13px] text-slate-500">Đang lưu trong DB</div>
                   <div className="font-mono text-xl font-bold text-slate-900 dark:text-white">
                     v{dom.current_version ?? '—'}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[11px] text-slate-500">Trên MITRE index.json</div>
+                  <div className="text-[13px] text-slate-500">Trên MITRE index.json</div>
                   <div className="font-mono text-sm font-semibold text-slate-700 dark:text-slate-300">
                     v{dom.mitre_latest_version ?? dom.current_version ?? '—'}
                   </div>
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-slate-800 pt-2 font-mono text-[11px] text-slate-500">
+              <div className="border-t border-slate-200 dark:border-slate-800 pt-2 font-mono text-[13px] text-slate-500">
                 Snapshots diff: {(dom.available_diff_versions ?? []).join(', ')}
               </div>
             </div>
@@ -235,7 +235,7 @@ export function AdminPage() {
                 {Object.entries(healthData.db_storage.tables ?? {}).map(([tbl, meta]) => (
                   <div
                     key={tbl}
-                    className="flex items-center justify-between rounded-xl bg-slate-50 dark:bg-slate-900/60 px-3 py-1.5 font-mono text-[11px]"
+                    className="flex items-center justify-between rounded-xl bg-slate-50 dark:bg-slate-900/60 px-3 py-1.5 font-mono text-[13px]"
                   >
                     <span className="text-slate-700 dark:text-slate-300">{tbl}</span>
                     <span className="text-cyan-600 dark:text-cyan-400 font-semibold">
@@ -356,11 +356,11 @@ export function AdminPage() {
                 <div>
                   <div className="font-mono font-semibold text-slate-900 dark:text-white">
                     {row.email}{' '}
-                    <span className="ml-1 rounded bg-cyan-500/15 px-1.5 py-0.5 text-[10px] text-cyan-600 dark:text-cyan-300">
+                    <span className="ml-1 rounded bg-cyan-500/15 px-1.5 py-0.5 text-xs text-cyan-600 dark:text-cyan-300">
                       {row.role}
                     </span>
                   </div>
-                  {row.note && <div className="text-[11px] text-slate-500">{row.note}</div>}
+                  {row.note && <div className="text-[13px] text-slate-500">{row.note}</div>}
                 </div>
                 {row.email.toLowerCase() !== profile?.email?.toLowerCase() && (
                   <button
@@ -394,7 +394,7 @@ export function AdminPage() {
                   <div className="flex items-center gap-2">
                     <span
                       className={cn(
-                        'rounded-md px-2 py-0.5 font-mono text-[10px] font-bold uppercase',
+                        'rounded-md px-2 py-0.5 font-mono text-xs font-bold uppercase',
                         run.status === 'success'
                           ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
                           : run.status === 'error'
@@ -408,12 +408,12 @@ export function AdminPage() {
                       {run.domain} {run.version ? `v${run.version}` : ''}
                     </span>
                   </div>
-                  <span className="font-mono text-[11px] text-slate-500">
+                  <span className="font-mono text-[13px] text-slate-500">
                     {new Date(run.started_at).toLocaleString('vi-VN')} • +{run.added} / ~{run.updated}
                   </span>
                 </div>
                 {run.log && (
-                  <p className="font-mono text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2">
+                  <p className="font-mono text-[13px] text-slate-600 dark:text-slate-300 line-clamp-2">
                     {run.log}
                   </p>
                 )}

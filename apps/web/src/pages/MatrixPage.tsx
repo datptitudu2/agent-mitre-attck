@@ -74,20 +74,20 @@ const TacticColumnCard = memo(function TacticColumnCard({
       {/* Sticky Tactic Header */}
       <div
         title={meta.viHint}
-        className="sticky top-0 z-10 rounded-t-2xl border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-cyber-surface/95 backdrop-blur-md p-3"
+        className="sticky top-0 z-10 rounded-t-2xl border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3"
         style={{ borderTop: `3px solid ${meta.accentHex}` }}
       >
         <div className="flex items-center justify-between gap-1.5">
-          <span className="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+          <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
             {column.attack_id}
           </span>
           <div className="flex items-center gap-1">
             {meta.isSplitV19 && (
-              <span className="rounded bg-pink-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-pink-600 dark:text-pink-300">
+              <span className="rounded bg-pink-500/15 px-1.5 py-0.5 font-mono text-xs font-semibold text-pink-600 dark:text-pink-300">
                 v19 Split
               </span>
             )}
-            <span className="rounded-full bg-slate-200/80 dark:bg-slate-800 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+            <span className="rounded-full bg-slate-200/80 dark:bg-slate-800 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
               {column.techniques.length}
             </span>
           </div>
@@ -95,12 +95,15 @@ const TacticColumnCard = memo(function TacticColumnCard({
 
         <div className="mt-1 flex items-center gap-1.5">
           <Icon className="h-4 w-4 shrink-0" style={{ color: meta.accentHex }} />
-          <h3 className="font-display text-xs font-bold leading-snug text-slate-900 dark:text-white truncate">
+          <h3 className="font-mono text-xs font-bold leading-snug text-slate-900 dark:text-white truncate uppercase tracking-tight">
             {column.name}
           </h3>
         </div>
-        <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400 truncate">
+        <p className="mt-0.5 font-sans text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
           {meta.viTitle}
+        </p>
+        <p className="mt-0.5 font-sans text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-snug">
+          {meta.viHint}
         </p>
       </div>
 
@@ -143,7 +146,7 @@ const TacticColumnCard = memo(function TacticColumnCard({
                   <div className="flex flex-wrap items-center gap-1">
                     <span
                       className={cn(
-                        'font-mono text-[10px] font-semibold',
+                        'font-mono text-xs font-semibold',
                         isActive
                           ? 'text-[#FF5A36] font-black'
                           : 'text-cyan-700 dark:text-cyan-400',
@@ -152,12 +155,12 @@ const TacticColumnCard = memo(function TacticColumnCard({
                       {tech.attack_id}
                     </span>
                     {tech.is_new && (
-                      <span className="rounded bg-emerald-500/20 px-1 py-0.2 font-mono text-[9px] font-bold text-emerald-600 dark:text-emerald-300">
+                      <span className="rounded bg-emerald-500/20 px-1 py-0.2 font-mono text-xs font-bold text-emerald-600 dark:text-emerald-300">
                         NEW
                       </span>
                     )}
                     {!tech.is_new && tech.is_changed && (
-                      <span className="rounded bg-amber-500/15 px-1 py-0.2 font-mono text-[9px] text-amber-600 dark:text-amber-300">
+                      <span className="rounded bg-amber-500/15 px-1 py-0.2 font-mono text-xs text-amber-600 dark:text-amber-300">
                         Đổi
                       </span>
                     )}
@@ -165,11 +168,11 @@ const TacticColumnCard = memo(function TacticColumnCard({
                       <Bookmark className="h-3 w-3 text-amber-400 fill-amber-400" />
                     )}
                   </div>
-                  <div className="mt-0.5 text-[11px] font-medium leading-snug text-slate-800 dark:text-slate-100">
+                  <div className="mt-0.5 text-[13px] font-medium leading-snug text-slate-800 dark:text-slate-100">
                     {tech.name}
                   </div>
                   {heatmapMode === 'popularity' && tech.usage_count > 0 && (
-                    <div className="mt-1 font-mono text-[9px] text-rose-500 dark:text-rose-300">
+                    <div className="mt-1 font-mono text-xs text-rose-500 dark:text-rose-300">
                       {tech.usage_count} Groups/Software
                     </div>
                   )}
@@ -181,7 +184,7 @@ const TacticColumnCard = memo(function TacticColumnCard({
                     onClick={() => toggleSub(tech.attack_id)}
                     aria-expanded={isExpanded}
                     aria-label={`Mở ${tech.subtechnique_count} sub-techniques của ${tech.attack_id}`}
-                    className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 hover:text-cyan-500"
+                    className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-1.5 py-0.5 font-mono text-xs text-slate-500 hover:text-cyan-500"
                   >
                     <span>.{tech.subtechnique_count}</span>
                     {isExpanded ? (
@@ -204,7 +207,7 @@ const TacticColumnCard = memo(function TacticColumnCard({
                         type="button"
                         onClick={() => onOpenTechnique(sub.attack_id, domain)}
                         className={cn(
-                          'flex w-full items-center justify-between gap-1 rounded-lg px-2 py-1 text-left text-[10px] transition-all',
+                          'flex w-full items-center justify-between gap-1 rounded-lg px-2 py-1 text-left text-xs transition-all',
                           isSubActive
                             ? 'ring-2 ring-attack bg-attack-muted/40 font-bold text-attack shadow-[0_0_8px_rgba(255,90,54,0.3)]'
                             : 'hover:bg-cyan-500/10',
@@ -217,7 +220,7 @@ const TacticColumnCard = memo(function TacticColumnCard({
                           {sub.name}
                         </span>
                         {sub.is_new && (
-                          <span className="rounded bg-emerald-500/20 px-1 font-mono text-[8px] text-emerald-400 shrink-0">
+                          <span className="rounded bg-emerald-500/20 px-1 font-mono text-xs text-emerald-400 shrink-0">
                             NEW
                           </span>
                         )}

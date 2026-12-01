@@ -114,7 +114,7 @@ export function CommandPalette() {
             {matchedLessons.length > 0 && debounced.length > 0 && (
               <Command.Group
                 heading="Bài học trong Learning Path"
-                className="px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider text-bone-500"
+                className="px-2 py-1.5 font-mono text-xs uppercase tracking-wider text-bone-500"
               >
                 {matchedLessons.map((l) => (
                   <Command.Item
@@ -131,7 +131,7 @@ export function CommandPalette() {
                         Bài {l.order}: {l.title}
                       </span>
                     </div>
-                    <span className="font-mono text-[10px] text-bone-500">{l.reading_minutes}p</span>
+                    <span className="font-mono text-xs text-bone-500">{l.reading_minutes}p</span>
                   </Command.Item>
                 ))}
               </Command.Group>
@@ -140,7 +140,7 @@ export function CommandPalette() {
             {(data?.results ?? []).length > 0 && (
               <Command.Group
                 heading="Kết quả từ cơ sở dữ liệu MITRE ATT&CK"
-                className="px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider text-bone-500"
+                className="px-2 py-1.5 font-mono text-xs uppercase tracking-wider text-bone-500"
               >
                 {(data?.results ?? []).map((item) => (
                   <Command.Item
@@ -169,12 +169,12 @@ export function CommandPalette() {
                       </span>
                       <span className="font-medium text-bone-100">{item.name}</span>
                       {(item.revoked || item.deprecated) && (
-                        <span className="rounded-xs border border-caution/30 bg-caution/10 px-1.5 py-0.5 font-mono text-[10px] text-caution">
+                        <span className="rounded-xs border border-caution/30 bg-caution/10 px-1.5 py-0.5 font-mono text-xs text-caution">
                           Deprecated → {item.replaced_by_attack_id ?? 'N/A'}
                         </span>
                       )}
                     </div>
-                    <span className="font-mono text-[10px] text-bone-500">
+                    <span className="font-mono text-xs text-bone-500">
                       {item.domain.replace('-attack', '')} • {item.type}
                     </span>
                   </Command.Item>
@@ -184,13 +184,13 @@ export function CommandPalette() {
 
             <Command.Group
               heading="Điều hướng nhanh các phân hệ"
-              className="px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider text-bone-500"
+              className="px-2 py-1.5 font-mono text-xs uppercase tracking-wider text-bone-500"
             >
               {[
                 { label: 'Mở Matrix Explorer (Enterprise 15 Tactics)', to: '/matrix', icon: Grid3X3 },
                 { label: 'Xem Case Studies & Attack Chain Player', to: '/cases', icon: PlaySquare },
                 { label: 'Bắt đầu Lộ trình học (Learning Path)', to: '/learn', icon: BookOpen },
-                { label: 'Đánh giá độ phủ phát hiện (Coverage Lab)', to: '/coverage', icon: Target },
+                { label: 'Độ phủ phát hiện (Thấy được / Bắt được)', to: '/agent', icon: Target },
                 { label: 'Tra cứu Groups, Software & Campaigns', to: '/explorer', icon: Compass },
                 { label: 'Xem Có gì mới giữa các phiên bản ATT&CK', to: '/whats-new', icon: Sparkles },
               ].map(({ label, to, icon: Icon }) => (

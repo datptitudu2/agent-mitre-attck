@@ -267,7 +267,7 @@ export function WhatsNewPage() {
                   type="button"
                   onClick={() => setTypeFilter('all')}
                   className={cn(
-                    'rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold',
+                    'rounded-lg px-2.5 py-1 font-mono text-[13px] font-semibold',
                     typeFilter === 'all'
                       ? 'bg-cyan-500 text-slate-950'
                       : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
@@ -281,7 +281,7 @@ export function WhatsNewPage() {
                     type="button"
                     onClick={() => setTypeFilter(ot)}
                     className={cn(
-                      'rounded-lg px-2.5 py-1 font-mono text-[11px]',
+                      'rounded-lg px-2.5 py-1 font-mono text-[13px]',
                       typeFilter === ot
                         ? 'bg-cyan-500 text-slate-950 font-semibold'
                         : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
@@ -318,7 +318,7 @@ export function WhatsNewPage() {
                         <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">
                           {item.attack_id || 'STIX'}
                         </span>
-                        <span className="rounded bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-500">
+                        <span className="rounded bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-500">
                           {item.type.replace('x-mitre-', '')}
                         </span>
                       </div>
@@ -326,7 +326,7 @@ export function WhatsNewPage() {
                         {item.name}
                       </div>
                       {item.replaced_by_attack_id && (
-                        <div className="font-mono text-[11px] text-amber-600 dark:text-amber-300">
+                        <div className="font-mono text-[13px] text-amber-600 dark:text-amber-300">
                           Thay thế bởi → {item.replaced_by_attack_id}
                         </div>
                       )}

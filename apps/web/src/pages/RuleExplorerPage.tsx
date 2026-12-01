@@ -118,11 +118,11 @@ export function RuleExplorerPage() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`px-1.5 py-0.5 rounded-xs font-mono text-[10px] font-bold uppercase tracking-wider border ${levelBadge}`}
+                    className={`px-1.5 py-0.5 rounded-xs font-mono text-xs font-bold uppercase tracking-wider border ${levelBadge}`}
                   >
                     {rule.level}
                   </span>
-                  <div className="flex items-center gap-1 font-mono text-[10px] text-bone-500">
+                  <div className="flex items-center gap-1 font-mono text-xs text-bone-500">
                     {rule.techniques.map((t) => (
                       <span key={t} className="font-semibold text-signal-amber">
                         {t}
@@ -139,7 +139,7 @@ export function RuleExplorerPage() {
                   {rule.description}
                 </p>
 
-                <div className="pt-1 flex items-center justify-between font-mono text-[11px] text-bone-500 border-t border-bone-200/60 dark:border-bone-800/60">
+                <div className="pt-1 flex items-center justify-between font-mono text-[13px] text-bone-500 border-t border-bone-200/60 dark:border-bone-800/60">
                   <span>
                     {rule.logsource.product} // {rule.logsource.category}
                   </span>

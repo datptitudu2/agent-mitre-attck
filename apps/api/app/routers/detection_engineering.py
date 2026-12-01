@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from apps.api.app.auth import AuthenticatedUser, get_current_user
 from apps.api.app.db import SupabaseDataClient, get_db_client
+from apps.api.app.routers.cases_and_content import load_case_yaml_files
 
 router = APIRouter(prefix="/detection", tags=["Detection Engineering"])
 
@@ -185,4 +186,74 @@ async def get_knowledge_hovercards(
         }
     }
     return {"hovercards": terms}
+
+
+@router.get("/playbooks")
+async def list_technique_playbooks(
+    user: AuthenticatedUser = Depends(get_current_user),
+    db: SupabaseDataClient = Depends(get_db_client),
+):
+    """Danh sách mã kỹ thuật đã biên soạn Hồ sơ 5 mắt xích chuyên sâu."""
+    with db.get_pg_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT attack_id FROM public.technique_playbooks ORDER BY attack_id ASC;")
+            rows = cur.fetchall()
+    return {"attack_ids": [r["attack_id"] for r in rows]}
+
+
+@router.get("/playbooks/{attack_id}")
+async def get_technique_playbook(
+    attack_id: str,
+    name: Optional[str] = Query(None, description="Tên kỹ thuật STIX để đối chiếu Case Study"),
+    user: AuthenticatedUser = Depends(get_current_user),
+    db: SupabaseDataClient = Depends(get_db_client),
+):
+    """Lấy Hồ sơ 5 mắt xích chuyên sâu cho 1 kỹ thuật kèm danh sách Case Study có kỹ thuật này."""
+    norm_id = attack_id.strip().upper()
+
+    with db.get_pg_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT
+                    attack_id, technique_name, summary_vi, review_status,
+                    behavior, artifacts, telemetry, detection, mitigation, updated_at
+                FROM public.technique_playbooks
+                WHERE attack_id = %s;
+                """,
+                (norm_id,),
+            )
+            playbook = cur.fetchone()
+
+    target_name = ""
+    if playbook and playbook.get("technique_name"):
+        target_name = playbook["technique_name"].strip().lower()
+    elif name:
+        target_name = name.strip().lower()
+
+    case_links: List[Dict[str, Any]] = []
+    for c in load_case_yaml_files():
+        slug = c.get("slug")
+        title = c.get("title") or slug
+        for idx, step in enumerate(c.get("steps") or []):
+            step_ref = (step.get("technique_name") or "").strip()
+            if not step_ref:
+                continue
+            matched = False
+            if target_name and step_ref.lower() == target_name:
+                matched = True
+            elif step_ref.upper() == norm_id:
+                matched = True
+            if matched:
+                case_links.append(
+                    {
+                        "slug": slug,
+                        "title": title,
+                        "step_number": int(step.get("step_order") or (idx + 1)),
+                        "step_title": step.get("stage_title_vi") or step_ref,
+                    }
+                )
+
+    return {"playbook": playbook, "case_links": case_links}
+
 
